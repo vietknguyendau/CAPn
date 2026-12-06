@@ -78,6 +78,10 @@ button:disabled { opacity: .55; cursor: progress; }
 .booksel label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: .9rem; }
 .best { grid-column: 2 / -1; font-size: .84rem; color: var(--steel); margin-top: 2px; }
 .best b { color: var(--ink); font-weight: 600; }
+.h1btn { padding: 6px 12px; font-size: .88rem; justify-self: start; }
+.linkbtn { background: none; color: var(--ink); padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tag { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .03em; text-transform: uppercase;
+  color: var(--ink); border: 1px solid var(--steel); border-radius: 4px; padding: 2px 5px; margin-right: 2px; }
 .note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn); background: var(--surface); font-size: .92rem; }
 .empty { margin: 32px 0; padding: 20px; background: var(--surface); border-radius: 8px; }
 .empty p { margin: 0 0 6px; }
@@ -246,6 +250,7 @@ td { white-space: nowrap; }
   <footer id="boardFooter">
     <p>Lines are the median across US books. The bar shows the gap between the market (tick) and the model (dot).</p>
     <p id="amberInfo"></p>
+    <p>1H is the first half. The fair 1H line is the full-game consensus split the way past seasons' first halves played out; in testing that beat our own models and team "fast start" trends. Tap Get 1H lines to see books' first-half numbers (2 requests per game, free if none are posted yet). "Off fair line" marks a book a point or more better than fair. First halves are reference only: there are no past 1H odds to prove an edge, so every capture is saved to test later.</p>
     <p id="injInfo"></p>
     <p id="modelInfo"></p>
     <p><a id="exportLink" href="/api/export">Download line history (CSV)</a></p>
@@ -459,6 +464,7 @@ function gameHTML(g) {
     ${injHTML}
     <div class="line"><span class="kind">Spread</span>${spreadRow}</div>
     <div class="line"><span class="kind">Total</span>${totalRow}</div>
+    ${started ? "" : h1HTML(g)}
   </article>`;
 }
 
@@ -486,9 +492,9 @@ function renderBookList() {
 const price = (p) => (p == null ? "" : p > 0 ? `+${p}` : `−${Math.abs(p)}`);
 // Best number for a side among my books: the highest spread for that side (or lowest Over / highest Under),
 // with the better price breaking ties.
-function bestLine(g, side) {
+function bestLine(g, side, all = g.books) {
   const mine = myBooks();
-  const books = (Array.isArray(g.books) ? g.books : []).filter((b) => !mine || mine.has(b.k));
+  const books = (Array.isArray(all) ? all : []).filter((b) => !mine || mine.has(b.k));
   const pick = { home: ["hs", "hp", 1], away: ["as", "ap", 1], over: ["ot", "op", -1], under: ["ut", "up", 1] }[side];
   let best = null;
   for (const b of books) {
@@ -549,6 +555,105 @@ function bestTotalHTML(g, p, side) {
   const edge = side === "over" ? p.total - b.pt : b.pt - p.total;
   return `<div class="best">Best ${side === "over" ? "Over" : "Under"}: <b>${line(b.pt)}</b> ${price(b.pr)} at ${esc(b.book)} · edge ${fmt(edge)}</div>`;
 }
+
+// ---------- First half (1H) ----------
+// Fair 1H line: the consensus full-game line split the way past seasons played out (server, fairH1).
+// Real first halves land around it with the spread in h1fair.tSD / mSD. NFL margins bunch on key numbers:
+// share of first halves (either team ahead) ending on each margin, 2022-2026, from model/h1.
+const NFL_H1_KEYS = { 0: .073, 1: .04, 2: .023, 3: .131, 4: .103, 5: .018, 6: .058, 7: .125, 8: .027, 9: .023,
+  10: .08, 11: .054, 12: .004, 13: .032, 14: .058 };
+const NFL_H1_SD = 10.4;   // spread of all NFL 1H margins, used to turn the key-number shares into weights
+function ncdf(x) {        // standard normal CDF
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989423 * Math.exp(-x * x / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return x > 0 ? 1 - p : p;
+}
+const cell = (k, mu, sd) => ncdf((k + 0.5 - mu) / sd) - ncdf((k - 0.5 - mu) / sd);
+function keyWeight(a) {
+  if (sport !== "nfl" || NFL_H1_KEYS[a] == null) return 1;
+  const base = (a === 0 ? 1 : 2) * cell(a, 0, NFL_H1_SD);
+  return NFL_H1_KEYS[a] / base;
+}
+// Chance of each whole-number result (a 1H margin or total), centered on the fair line.
+function h1Dist(mu, sd, keys) {
+  const out = [];
+  let sum = 0;
+  for (let x = Math.floor(mu - 5 * sd); x <= Math.ceil(mu + 5 * sd); x++) {
+    const p = cell(x, mu, sd) * (keys ? keyWeight(Math.abs(x)) : 1);
+    out.push([x, p]); sum += p;
+  }
+  return out.map(([x, p]) => [x, p / sum]);
+}
+// Win and push chances for a 1H bet at `pt`, against the fair line.
+function h1Chance(f, side, pt) {
+  const spread = side === "home" || side === "away";
+  const dist = spread ? h1Dist(-f.spread_home, f.mSD, true) : h1Dist(f.total, f.tSD, false);
+  let win = 0, push = 0;
+  for (const [x, p] of dist) {
+    const v = side === "home" ? x + pt : side === "away" ? pt - x : side === "over" ? x - pt : pt - x;
+    if (v > 0) win += p; else if (v === 0) push += p;
+  }
+  return { win, push };
+}
+const decimal = (am) => (am > 0 ? 1 + am / 100 : 1 + 100 / Math.abs(am));
+const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
+
+function bestH1Text(g, h, f, kind) {
+  const sides = kind === "spread" ? ["home", "away"] : ["over", "under"];
+  if (kind === "spread" ? f.spread_home == null : f.total == null) return "";
+  let best = null;
+  for (const side of sides) {
+    const b = bestLine(g, side, h.books);
+    if (!b) continue;
+    const fairPt = side === "home" ? f.spread_home : side === "away" ? -f.spread_home : f.total;
+    const better = side === "over" ? fairPt - b.pt : b.pt - fairPt;
+    if (!best || better > best.better) best = { ...b, side, better };
+  }
+  if (!best) return "";
+  const c = h1Chance(f, best.side, best.pt);
+  const ev = best.pr != null ? c.win * (decimal(best.pr) - 1) - (1 - c.win - c.push) : null;
+  const who = { home: g.home_abbr, away: g.away_abbr, over: "Over", under: "Under" }[best.side];
+  const pt = kind === "spread" ? signed(best.pt) : line(best.pt);
+  const vs = Math.abs(best.better) < 0.05 ? "same as fair"
+    : `${fmt(Math.abs(best.better))} ${best.better > 0 ? "better" : "worse"} than fair`;
+  const off = best.better >= 1 && ev != null && ev > 0;
+  const land = Number.isInteger(best.pt) && c.push >= 0.005 ? ` · lands on ${pt}: ${pct(c.push)}` : "";
+  return `<div class="best">${off ? `<span class="tag">Off fair line</span> ` : ""}Best 1H ${esc(who)}: <b>${pt}</b> ${price(best.pr)} at ${esc(best.book)} · ${vs}${ev != null ? ` · est. EV ${ev >= 0 ? "+" : "−"}${pct(Math.abs(ev), 1)}` : ""}${land}</div>`;
+}
+
+function h1HTML(g) {
+  const f = g.h1fair;
+  if (!f) return "";
+  const h = g.h1;
+  const books = h
+    ? `<span class="num">${spreadText(g, h.spread_home)} · ${line(h.total)}<span class="small">Books 1H, ${ago(h.t)} · <button type="button" class="linkbtn" data-h1="${esc(g.id)}">Update</button></span></span>`
+    : `<span><button type="button" class="h1btn" data-h1="${esc(g.id)}">Get 1H lines</button><span class="small">Uses 2 requests</span></span>`;
+  return `<div class="line"><span class="kind">1H</span>
+    <span class="num">${spreadText(g, f.spread_home, true)}<span class="small">Fair 1H spread</span></span>
+    <span class="num">${fmt(f.total)}<span class="small">Fair 1H total</span></span>
+    ${books}
+    ${h ? bestH1Text(g, h, f, "spread") + bestH1Text(g, h, f, "total") : ""}
+  </div>`;
+}
+
+$("board").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("[data-h1]");
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = "Getting 1H lines…";
+  let note = null;
+  try {
+    const r = await fetch(`/api/h1?sport=${sport}&id=${encodeURIComponent(btn.dataset.h1)}`);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+    note = j.note || null;
+  } catch (e) {
+    note = `1H lines: ${e.message}`;
+  }
+  await load();   // re-reads the board (no requests spent) so the saved 1H lines and requests left show
+  if (note) $("note").innerHTML = `<p class="note">${esc(note)}</p>`;
+});
 
 function travelNotes(g, p) {
   const out = [];

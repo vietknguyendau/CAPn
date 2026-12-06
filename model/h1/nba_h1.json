@@ -1,0 +1,142 @@
+{
+ "shares": {
+  "2022": {
+   "h1_share_of_regulation_points": 0.5076,
+   "h1_margin_slope_on_full_margin": 0.516,
+   "h1_total_sd": 13.35,
+   "h1_margin_sd": 11.62
+  },
+  "2023": {
+   "h1_share_of_regulation_points": 0.5075,
+   "h1_margin_slope_on_full_margin": 0.527,
+   "h1_total_sd": 12.44,
+   "h1_margin_sd": 11.31
+  },
+  "2024": {
+   "h1_share_of_regulation_points": 0.5029,
+   "h1_margin_slope_on_full_margin": 0.532,
+   "h1_total_sd": 13.23,
+   "h1_margin_sd": 11.99
+  },
+  "2025": {
+   "h1_share_of_regulation_points": 0.5016,
+   "h1_margin_slope_on_full_margin": 0.495,
+   "h1_total_sd": 13.63,
+   "h1_margin_sd": 11.62
+  },
+  "2026": {
+   "h1_share_of_regulation_points": 0.5055,
+   "h1_margin_slope_on_full_margin": 0.539,
+   "h1_total_sd": 12.58,
+   "h1_margin_sd": 12.19
+  },
+  "2027": {
+   "h1_share_of_regulation_points": 0.5024,
+   "h1_margin_slope_on_full_margin": 0.548,
+   "h1_total_sd": 12.17,
+   "h1_margin_sd": 12.13
+  }
+ },
+ "seasons": {
+  "2025-26": {
+   "games": 978,
+   "split": {
+    "total": [
+     7.32,
+     0.4744
+    ],
+    "margin": [
+     0.19,
+     0.5145
+    ]
+   },
+   "tendency_fit": {
+    "K": 80,
+    "weight": 0.5
+   },
+   "Closing line split (fitted)": {
+    "total_mae": 9.615,
+    "margin_mae": 8.994
+   },
+   "Closing line / 2": {
+    "total_mae": 9.639,
+    "margin_mae": 8.997
+   },
+   "Our model split": {
+    "total_mae": 9.72,
+    "margin_mae": 9.246
+   },
+   "Closing split + fitted team tendencies": {
+    "total_mae": 9.608,
+    "margin_mae": 8.969
+   },
+   "Closing split + raw team tendencies": {
+    "total_mae": 9.643,
+    "margin_mae": 8.933
+   },
+   "games_moved_1pt_total": 0.017,
+   "games_moved_1pt_margin": 0.001,
+   "h1_total_resid_sd": 12.13,
+   "h1_margin_resid_sd": 11.18,
+   "h1_tie_rate": 0.026,
+   "raw_tendency_1.5pt_total": {
+    "games": 341,
+    "followed_tendency": 0.522
+   },
+   "raw_tendency_1.5pt_margin": {
+    "games": 208,
+    "followed_tendency": 0.611
+   }
+  },
+  "2026-27": {
+   "games": 329,
+   "split": {
+    "total": [
+     9.9,
+     0.462
+    ],
+    "margin": [
+     -0.2,
+     0.5778
+    ]
+   },
+   "tendency_fit": {
+    "K": 80,
+    "weight": 0.75
+   },
+   "Closing line split (fitted)": {
+    "total_mae": 9.407,
+    "margin_mae": 9.072
+   },
+   "Closing line / 2": {
+    "total_mae": 9.297,
+    "margin_mae": 9.092
+   },
+   "Our model split": {
+    "total_mae": 9.818,
+    "margin_mae": 9.165
+   },
+   "Closing split + fitted team tendencies": {
+    "total_mae": 9.393,
+    "margin_mae": 9.08
+   },
+   "Closing split + raw team tendencies": {
+    "total_mae": 9.399,
+    "margin_mae": 9.136
+   },
+   "games_moved_1pt_total": 0.024,
+   "games_moved_1pt_margin": 0.009,
+   "h1_total_resid_sd": 11.62,
+   "h1_margin_resid_sd": 11.4,
+   "h1_tie_rate": 0.043,
+   "raw_tendency_1.5pt_total": {
+    "games": 76,
+    "followed_tendency": 0.579
+   },
+   "raw_tendency_1.5pt_margin": {
+    "games": 61,
+    "followed_tendency": 0.525
+   }
+  }
+ }
+}

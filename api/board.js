@@ -1,4 +1,4 @@
-import { getJSON, captureOdds, predict, pipeline, getInjuries, getInjuryChanges, teamInjuries, newsAlerts, confidence, sportFrom, k } from "./_lib.js";
+import { getJSON, captureOdds, predict, pipeline, getInjuries, getInjuryChanges, teamInjuries, newsAlerts, confidence, fairH1, sportFrom, k } from "./_lib.js";
 
 // GET /api/board?sport=nba|nfl         -> saved odds + model + injuries. Never spends Odds API requests.
 // GET /api/board?sport=nba&refresh=1   -> capture fresh odds (2 requests), at most once every 10 minutes.
@@ -31,6 +31,7 @@ export default async function handler(req, res) {
     const changes = await getInjuryChanges(sport);
     const saved = odds?.games || [];
     const allSnaps = await pipeline(saved.map((g) => ["LRANGE", `snaps:${g.id}`, 0, -1]));
+    const allH1 = await pipeline(saved.map((g) => ["GET", `h1:${g.id}`]));
     const games = saved.map((g, i) => {
       const snaps = (allSnaps[i] || []).map((x) => JSON.parse(x));
       const o = snaps[0] || null;
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
         injuries,
         news,
         confidence: confidence(sport, g, pred, injuries, news, o?.spread ?? null),
+        h1fair: fairH1(sport, g),
+        h1: allH1[i] ? JSON.parse(allH1[i]) : null,
       };
     });
 

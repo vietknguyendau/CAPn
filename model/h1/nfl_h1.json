@@ -1,0 +1,285 @@
+{
+ "by_season": {
+  "2012": {
+   "games": 256,
+   "h1_share": 0.4938,
+   "h1_margin_slope": 0.541,
+   "h1_tie_rate": 0.066
+  },
+  "2013": {
+   "games": 256,
+   "h1_share": 0.4992,
+   "h1_margin_slope": 0.538,
+   "h1_tie_rate": 0.082
+  },
+  "2014": {
+   "games": 256,
+   "h1_share": 0.5006,
+   "h1_margin_slope": 0.573,
+   "h1_tie_rate": 0.043
+  },
+  "2015": {
+   "games": 256,
+   "h1_share": 0.4955,
+   "h1_margin_slope": 0.583,
+   "h1_tie_rate": 0.062
+  },
+  "2016": {
+   "games": 256,
+   "h1_share": 0.507,
+   "h1_margin_slope": 0.546,
+   "h1_tie_rate": 0.066
+  },
+  "2017": {
+   "games": 256,
+   "h1_share": 0.4991,
+   "h1_margin_slope": 0.541,
+   "h1_tie_rate": 0.098
+  },
+  "2018": {
+   "games": 256,
+   "h1_share": 0.5045,
+   "h1_margin_slope": 0.629,
+   "h1_tie_rate": 0.09
+  },
+  "2019": {
+   "games": 256,
+   "h1_share": 0.5053,
+   "h1_margin_slope": 0.552,
+   "h1_tie_rate": 0.07
+  },
+  "2020": {
+   "games": 256,
+   "h1_share": 0.5085,
+   "h1_margin_slope": 0.589,
+   "h1_tie_rate": 0.047
+  },
+  "2021": {
+   "games": 272,
+   "h1_share": 0.4919,
+   "h1_margin_slope": 0.546,
+   "h1_tie_rate": 0.07
+  },
+  "2022": {
+   "games": 271,
+   "h1_share": 0.5144,
+   "h1_margin_slope": 0.511,
+   "h1_tie_rate": 0.114
+  },
+  "2023": {
+   "games": 272,
+   "h1_share": 0.5134,
+   "h1_margin_slope": 0.591,
+   "h1_tie_rate": 0.066
+  },
+  "2024": {
+   "games": 272,
+   "h1_share": 0.4971,
+   "h1_margin_slope": 0.532,
+   "h1_tie_rate": 0.033
+  },
+  "2025": {
+   "games": 272,
+   "h1_share": 0.5015,
+   "h1_margin_slope": 0.542,
+   "h1_tie_rate": 0.081
+  },
+  "2026": {
+   "games": 180,
+   "h1_share": 0.492,
+   "h1_margin_slope": 0.513,
+   "h1_tie_rate": 0.072
+  }
+ },
+ "tests": {
+  "2023": {
+   "games": 272,
+   "split_total": [
+    -0.44,
+    0.514
+   ],
+   "split_margin": [
+    0.41,
+    0.519
+   ],
+   "tendency_fit": {
+    "K": 4,
+    "weight": 0.25
+   },
+   "Closing line split": {
+    "total": 6.466,
+    "margin": 8.251
+   },
+   "Closing line / 2": {
+    "total": 6.471,
+    "margin": 8.256
+   },
+   "Split + fitted tendencies": {
+    "total": 6.458,
+    "margin": 8.253
+   },
+   "Split + raw tendencies": {
+    "total": 6.513,
+    "margin": 8.315
+   },
+   "resid_sd": {
+    "total": 8.24,
+    "margin": 10.54
+   },
+   "raw_1.5pt_total": {
+    "games": 90,
+    "followed": 0.522
+   },
+   "raw_1.5pt_margin": {
+    "games": 96,
+    "followed": 0.542
+   }
+  },
+  "2024": {
+   "games": 272,
+   "split_total": [
+    0.11,
+    0.503
+   ],
+   "split_margin": [
+    0.45,
+    0.528
+   ],
+   "tendency_fit": {
+    "K": 4,
+    "weight": 0.25
+   },
+   "Closing line split": {
+    "total": 6.93,
+    "margin": 7.73
+   },
+   "Closing line / 2": {
+    "total": 6.937,
+    "margin": 7.759
+   },
+   "Split + fitted tendencies": {
+    "total": 6.96,
+    "margin": 7.717
+   },
+   "Split + raw tendencies": {
+    "total": 7.108,
+    "margin": 7.787
+   },
+   "resid_sd": {
+    "total": 8.83,
+    "margin": 9.63
+   },
+   "raw_1.5pt_total": {
+    "games": 98,
+    "followed": 0.49
+   },
+   "raw_1.5pt_margin": {
+    "games": 98,
+    "followed": 0.531
+   }
+  },
+  "2025": {
+   "games": 272,
+   "split_total": [
+    0.66,
+    0.492
+   ],
+   "split_margin": [
+    0.42,
+    0.539
+   ],
+   "tendency_fit": {
+    "K": 8,
+    "weight": 0.25
+   },
+   "Closing line split": {
+    "total": 7.004,
+    "margin": 7.61
+   },
+   "Closing line / 2": {
+    "total": 6.987,
+    "margin": 7.641
+   },
+   "Split + fitted tendencies": {
+    "total": 7.002,
+    "margin": 7.596
+   },
+   "Split + raw tendencies": {
+    "total": 7.085,
+    "margin": 7.619
+   },
+   "resid_sd": {
+    "total": 8.81,
+    "margin": 9.56
+   },
+   "raw_1.5pt_total": {
+    "games": 75,
+    "followed": 0.52
+   },
+   "raw_1.5pt_margin": {
+    "games": 77,
+    "followed": 0.532
+   }
+  },
+  "2026": {
+   "games": 180,
+   "split_total": [
+    0.51,
+    0.496
+   ],
+   "split_margin": [
+    0.41,
+    0.545
+   ],
+   "tendency_fit": {
+    "K": 4,
+    "weight": 0.25
+   },
+   "Closing line split": {
+    "total": 6.99,
+    "margin": 7.368
+   },
+   "Closing line / 2": {
+    "total": 6.967,
+    "margin": 7.417
+   },
+   "Split + fitted tendencies": {
+    "total": 7.007,
+    "margin": 7.381
+   },
+   "Split + raw tendencies": {
+    "total": 7.083,
+    "margin": 7.454
+   },
+   "resid_sd": {
+    "total": 8.74,
+    "margin": 9.07
+   },
+   "raw_1.5pt_total": {
+    "games": 59,
+    "followed": 0.475
+   },
+   "raw_1.5pt_margin": {
+    "games": 54,
+    "followed": 0.519
+   }
+  }
+ },
+ "h1_margin_key_numbers": {
+  "0": 0.073,
+  "1": 0.04,
+  "2": 0.023,
+  "3": 0.131,
+  "4": 0.103,
+  "5": 0.018,
+  "6": 0.058,
+  "7": 0.125,
+  "8": 0.027,
+  "9": 0.023,
+  "10": 0.08,
+  "11": 0.054,
+  "12": 0.004,
+  "13": 0.032,
+  "14": 0.058
+ }
+}

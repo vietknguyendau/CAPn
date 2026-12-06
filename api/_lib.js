@@ -107,20 +107,21 @@ function median(a) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-function summarize(e, sport) {
+// suffix "" for full-game markets, "_h1" for first-half markets.
+function summarize(e, sport, suffix = "") {
   const spreads = [];
   const totals = [];
   const books = [];
   for (const b of e.bookmakers || []) {
     const row = { k: b.key, n: b.title || b.key };
     for (const m of b.markets || []) {
-      if (m.key === "spreads") {
+      if (m.key === `spreads${suffix}`) {
         const h = m.outcomes.find((x) => x.name === e.home_team);
         const a = m.outcomes.find((x) => x.name === e.away_team);
         if (h && h.point != null) { spreads.push(h.point); row.hs = h.point; row.hp = h.price; }
         if (a && a.point != null) { row.as = a.point; row.ap = a.price; }
       }
-      if (m.key === "totals") {
+      if (m.key === `totals${suffix}`) {
         const o = m.outcomes.find((x) => x.name === "Over");
         const u = m.outcomes.find((x) => x.name === "Under");
         if (o && o.point != null) { totals.push(o.point); row.ot = o.point; row.op = o.price; }
@@ -180,6 +181,52 @@ export async function captureOdds(sport, model, inj = null) {
   await pipeline(cmds);
 
   return { captured_at: t, remaining, games };
+}
+
+// ---------- First half (1H) ----------
+// The fair 1H line is the consensus full-game line split with ratios fitted chronologically on past seasons
+// (model/h1, Dec 2026). In testing it matched actual first halves better than our own models or team
+// "fast start" trends, so it is the reference. tSD/mSD: how far real first halves land from it.
+export const H1 = {
+  nba: { tA: 9.9, tB: 0.462, mA: -0.2, mB: 0.578, tSD: 11.9, mSD: 11.3 },
+  nfl: { tA: 0.51, tB: 0.496, mA: 0.41, mB: 0.545, tSD: 8.8, mSD: 9.3 },
+};
+
+export function fairH1(sport, g) {
+  const c = H1[sport.id];
+  if (!c || (g.spread_home == null && g.total == null)) return null;
+  const r = (x) => Math.round(x * 10) / 10;
+  return {
+    spread_home: g.spread_home == null ? null : r(-(c.mA + c.mB * -g.spread_home)),
+    total: g.total == null ? null : r(c.tA + c.tB * g.total),
+    tSD: c.tSD,
+    mSD: c.mSD,
+  };
+}
+
+// 1H lines for one game. The Odds API only serves these one game at a time; it charges per market returned
+// (spread + total = 2 requests) and nothing when no book has posted them yet.
+export async function captureH1(sport, id) {
+  const key = process.env.ODDS_API_KEY;
+  if (!key) throw new Error("ODDS_API_KEY is missing. Add it in Vercel under Settings, Environment Variables, then redeploy.");
+  const url = `https://api.the-odds-api.com/v4/sports/${sport.odds}/events/${encodeURIComponent(id)}/odds?apiKey=${key}&regions=us&markets=spreads_h1,totals_h1&oddsFormat=american`;
+  const r = await fetch(url);
+  if (r.status === 404) throw new Error("The Odds API no longer lists this game.");
+  if (!r.ok) throw new Error(`The Odds API returned ${r.status}: ${await r.text()}`);
+  const e = await r.json();
+  const remaining = r.headers.get("x-requests-remaining");
+  const t = new Date().toISOString();
+  if (remaining != null) await setJSON("quota", { remaining, used: r.headers.get("x-requests-used"), t });
+  const s = summarize(e, sport, "_h1");
+  const h1 = { t, spread_home: s.spread_home, total: s.total, books: s.books };
+  if (!h1.books.length) return { ...h1, remaining };
+  // Every capture is kept so 1H lines can be graded against real first halves later.
+  await pipeline([
+    ["SET", `h1:${id}`, JSON.stringify(h1)],
+    ["RPUSH", `h1snaps:${id}`, JSON.stringify({ t, spread: h1.spread_home, total: h1.total })],
+    ["SADD", k(sport, "h1:all"), id],
+  ]);
+  return { ...h1, remaining };
 }
 
 // ---------- Confidence (0-5) ----------
