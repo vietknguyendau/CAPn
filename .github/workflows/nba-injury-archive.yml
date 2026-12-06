@@ -9,6 +9,9 @@ on:
         description: "Season end years, comma separated"
         default: "2022,2023,2024,2025,2026,2027"
 
+permissions:
+  contents: write   # to publish the files on a GitHub release (data only; no code changes)
+
 jobs:
   prep:
     runs-on: ubuntu-latest
@@ -17,6 +20,13 @@ jobs:
     steps:
       - id: m
         run: echo "matrix=[$(echo '${{ inputs.seasons }}' | sed 's/[^0-9,]//g')]" >> "$GITHUB_OUTPUT"
+      - name: Make sure the release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view nba-injury-reports -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create nba-injury-reports -R "$GITHUB_REPOSITORY" --title "NBA injury report archive" \
+            --notes "Official NBA pre-game injury reports (11 AM, 1 PM, 5 PM ET) by season, for leak-free backtests. Built by the NBA injury report archive workflow."
   build:
     needs: prep
     runs-on: ubuntu-latest
@@ -36,7 +46,7 @@ jobs:
           python-version: "3.12"
       - run: pip install nbainjuries pandas pyarrow requests
       - run: python model/injuries/build_nba_reports.py ${{ matrix.season }} nba_injury_reports_${{ matrix.season }}.parquet
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nba-injury-reports-${{ matrix.season }}
-          path: nba_injury_reports_${{ matrix.season }}*
+      - name: Publish to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload nba-injury-reports nba_injury_reports_${{ matrix.season }}* -R "$GITHUB_REPOSITORY" --clobber
