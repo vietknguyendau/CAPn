@@ -1,0 +1,16 @@
+{
+  "version": "nba-1.0",
+  "_note": "Hand-set values in use today. Phase A records them; later phases replace each with a value learned on earlier seasons, bumping the version.",
+  "n_seasons": 6,
+  "prior_games": 12,
+  "regress_to_league": 0.25,
+  "player_prior_minutes": 300,
+  "player_prior_games": 5,
+  "availability_window": 10,
+  "total_recenter_games": 60,
+  "ridge_alpha": 1.0,
+  "replacement_level": "pooled",
+  "_replacement_level_options": "pooled (all seasons; right for live, leaks in backtests) or prior_season (backtests)",
+  "injury_source": "box_score",
+  "_injury_source_options": "box_score (who actually sat; known only at tip, flagged as leaky) or official_report (league's pre-game report)"
+}

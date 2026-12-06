@@ -1,4 +1,5 @@
 // Shared helpers. Files starting with "_" are not turned into routes by Vercel.
+import { SITE_CONFIG } from "./_config.js";
 
 // ---------- Redis (Upstash REST, no packages needed) ----------
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -175,6 +176,9 @@ export async function captureOdds(sport, model, inj = null) {
     const c = confidence(sport, g, p, injuries, news, snaps[0]?.spread ?? null);
     if (c) { snap.cf = c.score; snap.side = c.side; }
     cmds.push(["RPUSH", `snaps:${g.id}`, JSON.stringify(snap)]);
+    const entry = ledgerEntry(sport, model, g, p, c, injuries, t);
+    cmds.push(["RPUSH", ledgerKey(sport, t), JSON.stringify(entry)]);
+    cmds.push(["SADD", k(sport, "ledger:months"), t.slice(0, 7)]);
     cmds.push(["SET", `game:${g.id}`, JSON.stringify({ commence_time: g.commence_time, home: g.home_abbr, away: g.away_abbr })]);
     cmds.push(["SADD", k(sport, "games:all"), g.id]);
   });
@@ -187,10 +191,7 @@ export async function captureOdds(sport, model, inj = null) {
 // The fair 1H line is the consensus full-game line split with ratios fitted chronologically on past seasons
 // (model/h1, Dec 2026). In testing it matched actual first halves better than our own models or team
 // "fast start" trends, so it is the reference. tSD/mSD: how far real first halves land from it.
-export const H1 = {
-  nba: { tA: 9.9, tB: 0.462, mA: -0.2, mB: 0.578, tSD: 11.9, mSD: 11.3 },
-  nfl: { tA: 0.51, tB: 0.496, mA: 0.41, mB: 0.545, tSD: 8.8, mSD: 9.3 },
-};
+export const H1 = SITE_CONFIG.h1;
 
 export function fairH1(sport, g) {
   const c = H1[sport.id];
@@ -229,10 +230,46 @@ export async function captureH1(sport, id) {
   return { ...h1, remaining };
 }
 
+// ---------- Paper-tracking ledger ----------
+// Append-only: every capture adds the board's prediction for each upcoming game exactly as it stood then
+// (model version, settings version, market, best prices, Green Zone, key injuries). Nothing ever edits or
+// deletes an entry, so results can be graded later without hindsight. Stored by month: ledger:<YYYY-MM>.
+export const LEDGER_VERSION = 1;
+export const ledgerKey = (sport, t) => k(sport, `ledger:${t.slice(0, 7)}`);
+
+export function bestBook(books, side) {
+  const pick = { home: ["hs", "hp", 1], away: ["as", "ap", 1], over: ["ot", "op", -1], under: ["ut", "up", 1] }[side];
+  let best = null;
+  for (const b of books || []) {
+    const pt = b[pick[0]], pr = b[pick[1]];
+    if (pt == null) continue;
+    if (!best || pick[2] * (pt - best.pt) > 0 || (pt === best.pt && (pr ?? -999) > (best.pr ?? -999))) best = { pt, pr: pr ?? null, book: b.k };
+  }
+  return best;
+}
+
+export function ledgerEntry(sport, model, g, pred, conf, injuries, t) {
+  const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
+  const inj = (list) => (list || []).filter((x) => x.key || x.impact != null)
+    .map((x) => ({ n: x.name, l: x.level, v: r2(x.impact) }));
+  return {
+    v: LEDGER_VERSION, t, sport: sport.id, id: g.id, commence_time: g.commence_time, home: g.home_abbr, away: g.away_abbr,
+    model: model ? { uploaded_at: model.uploaded_at ?? null, trained_through: model.trained_through ?? null,
+                     config: model.config_version ?? null } : null,
+    site_config: SITE_CONFIG.version,
+    pred: pred ? { margin: r2(pred.margin), total: r2(pred.total) } : null,
+    market: { spread_home: g.spread_home, total: g.total, books: (g.books || []).length },
+    best: { home: bestBook(g.books, "home"), away: bestBook(g.books, "away"),
+            over: bestBook(g.books, "over"), under: bestBook(g.books, "under") },
+    green: conf ? { score: conf.score, side: conf.side } : null,
+    injuries: injuries ? { home: inj(injuries.home), away: inj(injuries.away) } : null,
+  };
+}
+
 // ---------- Confidence (0-5) ----------
 // A checklist, not a probability. Each check is something that tends to separate real edges from noise.
 // The History tab tracks how picks at each level actually do, which is the only way to know if it works.
-const SWEET = { nba: [2.5, 6], nfl: [2, 4] };   // edge (points) worth acting on; bigger usually means the model is missing something
+const SWEET = SITE_CONFIG.confidence_edge_range;   // edge (points) worth acting on; bigger usually means the model is missing something
 
 export function confidence(sport, g, pred, injuries, news, openSpread) {
   if (!pred || g.spread_home == null || pred.margin == null) return null;
@@ -511,7 +548,7 @@ function nflInjuries(inj, model, team) {
 }
 
 // Chance a player sits, by status. Questionable players play more often than not, so they count half.
-const SIT = { out: 1, doubtful: 0.85, questionable: 0.5 };
+const SIT = SITE_CONFIG.injury_weights;
 
 function nbaInjuries(inj, model, team) {
   const list = inj.teams?.[team] || [];

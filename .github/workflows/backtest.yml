@@ -1,0 +1,53 @@
+name: Backtest
+
+# Weekly walk-forward backtests for NBA and NFL (every model graded the same way against closing lines).
+# Reports go to the "backtest-reports" release; nothing on the site changes.
+on:
+  schedule:
+    - cron: "17 9 * * 2"   # Tuesdays 09:17 UTC (3:17 AM Central), after Monday Night Football
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to publish report files on a GitHub release
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sport: nba
+            args: --injuries official_report --fetch-prices
+          - sport: nfl
+            args: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy scikit-learn scipy requests pyarrow polars nflreadpy
+      # NBA: refresh this season's official injury reports first, so the backtest stays leak-free.
+      - if: matrix.sport == 'nba'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - if: matrix.sport == 'nba'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install nbainjuries
+          S=$(python -c "import datetime as d; t=d.date.today(); print(t.year + (t.month >= 8))")
+          python model/injuries/build_nba_reports.py $S nba_injury_reports_$S.parquet
+          gh release upload nba-injury-reports nba_injury_reports_$S* -R "$GITHUB_REPOSITORY" --clobber
+      - run: python -u model/backtest/run.py ${{ matrix.sport }} ${{ matrix.args }} --out reports/${{ matrix.sport }}.json
+      - name: Publish to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view backtest-reports -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create backtest-reports -R "$GITHUB_REPOSITORY" --title "Backtest reports" \
+            --notes "Latest weekly walk-forward backtests (JSON and Markdown). Built by the Backtest workflow." || true
+          gh release upload backtest-reports reports/${{ matrix.sport }}.json reports/${{ matrix.sport }}.md -R "$GITHUB_REPOSITORY" --clobber

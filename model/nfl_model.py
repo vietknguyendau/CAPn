@@ -8,6 +8,7 @@ To run it by hand:  pip install nflreadpy pandas pyarrow scikit-learn requests
 import json
 import os
 import re
+import sys
 import unicodedata
 from datetime import date, timedelta
 
@@ -21,9 +22,13 @@ from sklearn.metrics import mean_absolute_error
 BOARD_URL = os.environ.get("BOARD_URL", "").strip().rstrip("/")
 MODEL_SECRET = os.environ.get("MODEL_SECRET", "").strip()
 
-FIRST_SEASON = 2019
-PRIOR_GAMES = 4    # last season counts like this many games; fades as games pile up
-REGRESS = 1 / 3    # pull last season toward league average (roster and coaching turnover)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402
+
+CFG = config.load("nfl")   # versioned settings (model/config/nfl.json)
+FIRST_SEASON = CFG["first_season"]
+PRIOR_GAMES = CFG["prior_games"]    # last season counts like this many games; fades as games pile up
+REGRESS = CFG["regress_to_league"]    # pull last season toward league average (roster and coaching turnover)
 RATINGS = ["OFF_EPA", "DEF_EPA", "OFF_SR", "DEF_SR", "PF", "PA", "PLAYS"]
 DOMES = {"dome", "closed"}
 
@@ -135,7 +140,7 @@ def training_rows(sched, tg):
         if not h or not a or any(pd.isna(v) for v in list(h.values()) + list(a.values())):
             continue
         f = features(h, a, row)
-        f.update(season=row["season"], MARGIN=row["result"], TOTAL=row["total"],
+        f.update(game_id=row["game_id"], week=row["week"], season=row["season"], MARGIN=row["result"], TOTAL=row["total"],
                  spread_line=row["spread_line"], total_line=row["total_line"],
                  gameday=row["gameday"], home=row["home_team"], away=row["away_team"],
                  home_pts=row["home_score"], away_pts=row["away_score"])
@@ -195,8 +200,8 @@ def history(rows, season):
         tr, te = rows[rows.season < S], rows[(rows.season == S) & rows.spread_line.notna()]
         if tr.empty or te.empty:
             continue
-        pm = Ridge(alpha=1.0).fit(tr[MARGIN_FEATS], tr.MARGIN).predict(te[MARGIN_FEATS])
-        pt = Ridge(alpha=1.0).fit(tr[TOTAL_FEATS], tr.TOTAL).predict(te[TOTAL_FEATS])
+        pm = Ridge(alpha=CFG["ridge_alpha"]).fit(tr[MARGIN_FEATS], tr.MARGIN).predict(te[MARGIN_FEATS])
+        pt = Ridge(alpha=CFG["ridge_alpha"]).fit(tr[TOTAL_FEATS], tr.TOTAL).predict(te[TOTAL_FEATS])
         hist = [[r.gameday, r.away, r.home, -float(r.spread_line), float(r.total_line), round(float(m), 2),
                  round(float(t), 2), int(r.away_pts), int(r.home_pts)]
                 for r, m, t in zip(te.itertuples(), pm, pt)]
@@ -236,11 +241,11 @@ def main():
 
     test_szn = season - 1
     train, test = rows[rows.season < test_szn], rows[rows.season == test_szn]
-    payload = {"sport": "nfl", "trained_through": str(tg.gameday.max().date()), "test": {}}
+    payload = {"sport": "nfl", "trained_through": str(tg.gameday.max().date()), "config_version": CFG["version"], "test": {}}
 
     for target, feats, line_col in [("MARGIN", MARGIN_FEATS, "spread_line"),
                                     ("TOTAL", TOTAL_FEATS, "total_line")]:
-        m = Ridge(alpha=1.0).fit(train[feats], train[target])
+        m = Ridge(alpha=CFG["ridge_alpha"]).fit(train[feats], train[target])
         pred = m.predict(test[feats])
         mae = mean_absolute_error(test[target], pred)
         base = mean_absolute_error(test[target], [train[target].mean()] * len(test))
@@ -257,7 +262,7 @@ def main():
                 print(f"  edge {e}+ vs close: {rate:.1%} over {n} bets (need 52.4% to profit at -110)")
         payload["test"][target.lower()] = res
 
-        final = Ridge(alpha=1.0).fit(rows[feats], rows[target])
+        final = Ridge(alpha=CFG["ridge_alpha"]).fit(rows[feats], rows[target])
         payload[target.lower()] = {"intercept": final.intercept_, "features": feats,
                                    "coefs": list(final.coef_)}
 

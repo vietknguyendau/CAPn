@@ -1,5 +1,8 @@
 {
   "name": "nba-board",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/api.test.js"
+  }
 }

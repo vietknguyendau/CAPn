@@ -17,6 +17,7 @@ import json
 import math
 import os
 import re
+import sys
 import unicodedata
 from datetime import date
 
@@ -33,15 +34,19 @@ DATA_DIR = os.environ.get("NBA_DATA_DIR")  # optional local cache of the parquet
 DATA_URL = ("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
             "espn_nba_{kind}_boxscores/{kind}_box_{season}.parquet")
 
-N_SEASONS = 6      # ESPN labels a season by its end year: 2027 = 2026-27
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402
+
+CFG = config.load("nba")   # versioned settings (model/config/nba.json)
+N_SEASONS = CFG["n_seasons"]      # ESPN labels a season by its end year: 2027 = 2026-27
 ROLL = 10          # keep at 10: the website expects L10 feature names
-PRIOR_GAMES = 12   # last season counts like this many games; fades as games pile up
-REGRESS = 0.25     # pull last season toward league average (roster turnover)
+PRIOR_GAMES = CFG["prior_games"]   # last season counts like this many games; fades as games pile up
+REGRESS = CFG["regress_to_league"]     # pull last season toward league average (roster turnover)
 RATINGS = ["ORTG", "DRTG", "NET", "PACE"]
-K_MIN = 300        # a player's last season counts like this many minutes of this season
-K_GP = 5           # ...and like this many games for minutes per game
-AVAIL_WINDOW = 10  # "recently available" = share of the team's last 10 games he played
-TOTAL_RECENTER = 60  # shift totals by the model's average miss over the last 60 games (scoring levels drift)
+K_MIN = CFG["player_prior_minutes"]        # a player's last season counts like this many minutes of this season
+K_GP = CFG["player_prior_games"]           # ...and like this many games for minutes per game
+AVAIL_WINDOW = CFG["availability_window"]  # "recently available" = share of the team's last 10 games he played
+TOTAL_RECENTER = CFG["total_recenter_games"]  # shift totals by the model's average miss over the last 60 games (scoring levels drift)
 
 # Closing lines: DraftKings, as saved in ESPN's game files (hosted on GitHub by sportsdataverse).
 GAME_JSON = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-raw/main/nba/json/final/{}.json"
@@ -219,25 +224,106 @@ def blend_values(p, cum_min, cum_gs, cum_gp, repl_gspm):
     return gspm, mpg
 
 
+def replacement_levels(p):
+    """Replacement level for each season: the 25th percentile of game score per minute among players with
+    300+ minutes, measured on the season before (the first season, which is never tested, uses its own)."""
+    pool = p[p.PLAYED == 1].groupby(["athlete_id", "season"]).agg(MIN=("MIN", "sum"), GS=("GS", "sum"))
+    pool = pool[pool.MIN >= 300]
+    per = (pool.GS / pool.MIN).groupby(level="season").quantile(0.25)
+    seasons = sorted(p.season.unique())
+    return {s: float(per.get(seasons[i - 1] if i else s, per.iloc[0])) for i, s in enumerate(seasons)}
+
+
+INJ_RELEASE = ("https://github.com/vietknguyendau/CAPn/releases/download/nba-injury-reports/"
+               "nba_injury_reports_{}.parquet")
+STATUS_WEIGHT = {"out": 1.0, "doubtful": 0.85, "questionable": 0.5}   # matches the website (model/config/site.json)
+INJ_LEAD_MIN = 60   # use only reports published at least this long before tip-off
+
+
+def read_injury_reports(season):
+    if DATA_DIR:
+        path = os.path.join(DATA_DIR, f"nba_injury_reports_{season}.parquet")
+        if os.path.exists(path):
+            return pd.read_parquet(path)
+    r = requests.get(INJ_RELEASE.format(season), timeout=120)
+    if r.status_code != 200:
+        return pd.DataFrame()
+    return pd.read_parquet(io.BytesIO(r.content))
+
+
+def report_name(name):
+    """'Jackson Jr., Jaren' -> 'jaren jackson' (same form as norm_name)."""
+    name = str(name)
+    if "," in name:
+        last, first = name.split(",", 1)
+        name = f"{first.strip()} {last.strip()}"
+    return norm_name(name)
+
+
+def official_statuses(seasons):
+    """For each game date and player: the status in the latest official report published at least
+    INJ_LEAD_MIN minutes before his game, from reports that list that game. Players not listed = available."""
+    frames = []
+    for season in seasons:
+        r = read_injury_reports(season)
+        if r.empty:
+            print(f"  no official injury reports for {season}")
+            continue
+        r = r.rename(columns={"Game Date": "gd", "Game Time": "gtime", "Matchup": "mu", "Player Name": "pn",
+                              "Current Status": "st"})
+        r = r[r.mu.notna() & (r.mu != "None") & r.gd.notna() & (r.gd != "None")]
+        r["gdate"] = pd.to_datetime(r.gd, format="%m/%d/%Y", errors="coerce")
+        tm = pd.to_datetime(r["gtime"].astype(str).str.extract(r"(\d{1,2}:\d{2})")[0] + " PM", format="%I:%M %p", errors="coerce")
+        r["tip"] = r.gdate + pd.to_timedelta(tm.dt.hour.fillna(19) * 60 + tm.dt.minute.fillna(0), unit="m")
+        r["rep"] = pd.to_datetime(r.report_et, errors="coerce")
+        r = r[r.gdate.notna() & r.rep.notna() & (r.rep <= r.tip - pd.Timedelta(minutes=INJ_LEAD_MIN))]
+        last = r.groupby(["gdate", "mu"]).rep.transform("max")
+        r = r[(r.rep == last) & r.pn.notna() & (r.pn != "None")]
+        r["name"] = r.pn.map(report_name)
+        r["w"] = r.st.astype(str).str.lower().map(STATUS_WEIGHT).fillna(0.0)
+        frames.append(r[["gdate", "name", "w"]])
+    if not frames:
+        return pd.DataFrame(columns=["gdate", "name", "w"])
+    return pd.concat(frames).groupby(["gdate", "name"], as_index=False).w.max()
+
+
+def official_absences(p):
+    """Per player-game weight of being out (0 to 1) from pre-game official reports, never the box score."""
+    st = official_statuses(sorted(p.season.unique()))
+    key = pd.DataFrame({"gdate": pd.to_datetime(p.GAME_DATE).dt.normalize(), "name": p.athlete_display_name.map(norm_name)})
+    w = key.merge(st, on=["gdate", "name"], how="left").w.fillna(0.0).to_numpy()
+    listed = (w > 0).sum()
+    sat = int(p.MISS.sum())
+    caught = int(((w > 0) & (p.MISS == 1)).sum())
+    print(f"  official reports: {listed} player-games listed; {caught} of {sat} actual absences were on a pre-game report")
+    return w
+
+
 def player_features(p):
     """Per player-game, using only earlier games: value inputs and how often he's been available lately."""
     p = p.merge(last_season_stats(p), on=["athlete_id", "season"], how="left")
+    # Live training pools all past seasons (fine for today's games: none of it is from the future).
+    # Backtests set replacement_level = "prior_season" so each season only sees the season before it.
     pool = p[p.PLAYED == 1].groupby(["athlete_id", "season"]).agg(MIN=("MIN", "sum"), GS=("GS", "sum"))
     pool = pool[pool.MIN >= 300]
     repl = float((pool.GS / pool.MIN).quantile(0.25))
+    p["REPL"] = p.season.map(replacement_levels(p)) if CFG.get("replacement_level") == "prior_season" else repl
 
     g = p.groupby(["athlete_id", "season"])
     cum_min = g.MIN.cumsum() - p.MIN
     cum_gs = g.GS.cumsum() - p.GS
     cum_gp = g.PLAYED.cumsum() - p.PLAYED
-    p["GSPM"], p["MPG"] = blend_values(p, cum_min, cum_gs, cum_gp, repl)
+    p["GSPM"], p["MPG"] = blend_values(p, cum_min, cum_gs, cum_gp, p.REPL)
 
     gt = p.groupby(["athlete_id", "season", "TEAM"])
     p["FRAC"] = gt.PLAYED.transform(
         lambda s: s.shift(1).rolling(AVAIL_WINDOW, min_periods=3).mean()).fillna(1.0)
     # Value = points of game score above a replacement player, per game. Weighted by recent availability,
     # so a player who has been out for weeks is already reflected in the team's ratings.
-    p["M_VAL"] = p.MISS * p.FRAC * (p.GSPM - repl) * p.MPG
+    # Who counts as missing: the league's pre-game report (official_report, no hindsight) or who actually
+    # sat (box_score, known only at tip-off; kept for comparison and flagged as leaky).
+    w = official_absences(p) if CFG["injury_source"] == "official_report" else p.MISS
+    p["M_VAL"] = w * p.FRAC * (p.GSPM - p.REPL) * p.MPG
     team = p.groupby(["game_id", "TEAM"])["M_VAL"].sum().reset_index()
     team = team.rename(columns={"game_id": "GAME_ID", "M_VAL": "MISS_VAL"})
     return team, repl
@@ -379,8 +465,8 @@ def history(games, season, first):
         tr, te = games[(games.SEASON_H < S) & (games.SEASON_H > first)], games[games.SEASON_H == S]
         if tr.empty or te.empty:
             continue
-        pm = Ridge(alpha=1.0).fit(tr[MARGIN_FEATS], tr.MARGIN).predict(te[MARGIN_FEATS])
-        tm = Ridge(alpha=1.0).fit(tr[TOTAL_FEATS], tr.TOTAL)
+        pm = Ridge(alpha=CFG["ridge_alpha"]).fit(tr[MARGIN_FEATS], tr.MARGIN).predict(te[MARGIN_FEATS])
+        tm = Ridge(alpha=CFG["ridge_alpha"]).fit(tr[TOTAL_FEATS], tr.TOTAL)
         pt = tm.predict(te[TOTAL_FEATS]) + recenter(games, tm).loc[te.index].to_numpy()
         rows = []
         for (gid, r), m, t in zip(te.iterrows(), pm, pt):
@@ -453,19 +539,19 @@ def main():
     games = games[games.SEASON_H > seasons[0]]  # first season only supplies priors
     test_szn = season - 1
     train, test = games[games.SEASON_H < test_szn], games[games.SEASON_H == test_szn]
-    payload = {"trained_through": str(newest), "test": {}, "arenas": ARENAS, "altitude": sorted(ALTITUDE)}
+    payload = {"trained_through": str(newest), "config_version": CFG["version"], "test": {}, "arenas": ARENAS, "altitude": sorted(ALTITUDE)}
     coefs = {}
 
     for target, feats, base in [("MARGIN", MARGIN_FEATS, BASE_MARGIN), ("TOTAL", TOTAL_FEATS, BASE_TOTAL)]:
-        m = Ridge(alpha=1.0).fit(train[feats], train[target])
+        m = Ridge(alpha=CFG["ridge_alpha"]).fit(train[feats], train[target])
         mae = mean_absolute_error(test[target], m.predict(test[feats]))
-        old = mean_absolute_error(test[target], Ridge(alpha=1.0).fit(train[base], train[target]).predict(test[base]))
+        old = mean_absolute_error(test[target], Ridge(alpha=CFG["ridge_alpha"]).fit(train[base], train[target]).predict(test[base]))
         nos = mean_absolute_error(test[target], [train[target].mean()] * len(test))
         label = f"{test_szn - 1}-{test_szn - 2000}"
         print(f"{target}: model MAE {mae:.2f} (v2 features {old:.2f}), no-skill {nos:.2f} ({label})")
         payload["test"][target.lower()] = {"season": label, "mae": mae, "baseline_mae": nos, "v2_mae": old}
 
-        final = Ridge(alpha=1.0).fit(games[feats], games[target])
+        final = Ridge(alpha=CFG["ridge_alpha"]).fit(games[feats], games[target])
         c = dict(zip(feats, final.coef_))
         intercept = final.intercept_
         if target == "TOTAL":

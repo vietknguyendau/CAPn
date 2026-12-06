@@ -1,0 +1,8 @@
+{
+  "version": "nfl-1.0",
+  "_note": "Hand-set values in use today; later phases learn them on earlier seasons and bump the version.",
+  "first_season": 2019,
+  "prior_games": 4,
+  "regress_to_league": 0.3333,
+  "ridge_alpha": 1.0
+}
