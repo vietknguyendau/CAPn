@@ -88,9 +88,73 @@ test("a capture saves line snapshots and appends one ledger entry per upcoming g
   assert.equal(e.best.home.book, "draftkings");
   assert.equal(e.model.config, "nba-1.0");
   assert.equal(e.site_config, SITE_CONFIG.version);
+  assert.ok(["green", "yellow", "red", "gray"].includes(e.gz.spread.cls) && e.gz.total.cls);   // 2 books only: gray
+  assert.equal(e.gz.spread.cls, "gray");
   assert.ok(store.sets["ledger:months"].has(month));
   assert.equal((store.lists[`snaps:${event.id}`] || []).length, 1);
   // a second capture appends; nothing is overwritten
   await L.captureOdds(L.SPORTS.nba, model, { teams: {} });
   assert.equal(store.lists[`ledger:${month}`].length, 2);
+});
+
+// ---------------- Green Zone 2.0 ----------------
+const GZ = await import("../lib/gz.js");
+
+test("Green Zone settings match model/config/greenzone.json", () => {
+  const json = JSON.parse(readFileSync(new URL("../model/config/greenzone.json", import.meta.url)));
+  for (const key of ["version", "locked_at", "rules", "nba", "nfl"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
+});
+
+test("JavaScript reproduces the Python math (test/gz_vectors.json)", () => {
+  const cases = JSON.parse(readFileSync(new URL("./gz_vectors.json", import.meta.url)));
+  for (const c of cases) {
+    const C = GZ.GZ_CONFIG[c.sport];
+    const sd = c.kind === "spread" ? C.sd_market_margin : C.sd_market_total;
+    const w8 = c.kind === "spread" ? C.margin_weights : null;
+    const center = GZ.centerFromPrice(GZ.noVig(c.pa, c.pb), c.side, c.line, sd, w8);
+    assert.ok(Math.abs(center - c.center) < 1e-3, `center ${center} vs ${c.center}`);
+    const o = GZ.outcome(GZ.dist(c.center, sd, w8), c.side, c.alt);
+    assert.ok(Math.abs(o.win - c.win) < 1e-4 && Math.abs(o.push - c.push) < 1e-4, `win/push differ for ${JSON.stringify(c)}`);
+  }
+});
+
+const bk = (k, hs, hp, ap, ot = 228.5, op = -110, up = -110) => ({ k, n: k, hs, hp, as: -hs, ap, ot, op, ut: ot, up });
+const game = (books) => ({ home_abbr: "BOS", away_abbr: "NYK", books });
+const ok = { oddsAgeMin: 5, injuriesOk: true, uncertain: [], books: null };
+
+test("Green Zone: a fair market with no off-market book is Red", () => {
+  const g = game([bk("a", -6.5, -110, -110), bk("b", -6.5, -110, -110), bk("c", -6.5, -112, -108)]);
+  assert.equal(GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, ok).cls, "red");
+  assert.equal(GZ.classify("nba", "total", g, { margin: 7, total: 229 }, ok).cls, "red");
+});
+
+test("Green Zone: a book well off the market at a good price is Green, and only for a side the model allows", () => {
+  const g = game([bk("a", -6.5, -110, -110), bk("b", -6.5, -110, -110), bk("c", -6.5, -110, -110), bk("x", -3.5, -105, -115)]);
+  const r = GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, ok);
+  assert.equal(r.cls, "green");
+  assert.equal(r.label, "BOS");
+  assert.equal(r.book, "x");
+  assert.ok(r.ev > 0.02 && r.ev_low > 0);
+  const against = GZ.classify("nba", "spread", g, { margin: 1, total: 229 }, ok);   // model likes NYK
+  assert.equal(against.cls, "yellow");
+});
+
+test("Green Zone: uncertain lineups make it Yellow; stale or thin data makes it Gray", () => {
+  const g = game([bk("a", -6.5, -110, -110), bk("b", -6.5, -110, -110), bk("c", -6.5, -110, -110), bk("x", -3.5, -105, -115)]);
+  assert.equal(GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, { ...ok, uncertain: ["Star Player"] }).cls, "yellow");
+  assert.equal(GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, { ...ok, oddsAgeMin: 500 }).cls, "gray");
+  assert.equal(GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, { ...ok, injuriesOk: false }).cls, "gray");
+  assert.equal(GZ.classify("nba", "spread", g, null, ok).cls, "gray");
+  assert.equal(GZ.classify("nba", "spread", game([bk("a", -6.5, -110, -110)]), { margin: 7, total: 229 }, ok).cls, "gray");
+  assert.equal(GZ.classify("nba", "spread", g, { margin: 7, total: 229 }, { ...ok, books: new Set(["zzz"]) }).cls, "gray");
+});
+
+test("Green Zone: NFL key numbers make +3 worth far more than +2.5", () => {
+  const C = GZ.GZ_CONFIG.nfl;
+  const d = GZ.dist(3, C.sd_market_margin, C.margin_weights);         // home favored by 3
+  const at25 = GZ.outcome(d, "away", 2.5), at3 = GZ.outcome(d, "away", 3), at35 = GZ.outcome(d, "away", 3.5);
+  assert.ok(at3.push > 0.06);                                            // lands exactly on 3 often
+  assert.ok(at35.win - at25.win > 0.06);                                 // the half points around 3 are valuable
+  const flat = GZ.dist(3, C.sd_market_margin);                           // without key-number weights
+  assert.ok(at3.push > 1.5 * GZ.outcome(flat, "away", 3).push);
 });

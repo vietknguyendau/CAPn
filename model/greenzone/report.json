@@ -1,0 +1,163 @@
+{
+ "nba": {
+  "splits": {
+   "val": [
+    2023
+   ],
+   "test": [
+    2026,
+    2027
+   ]
+  },
+  "validation": {
+   "trust": {
+    "spread": {
+     "weight": 0.05,
+     "val_log_loss": 0.69317,
+     "val_log_loss_market": 0.6932,
+     "games": 1207
+    },
+    "total": {
+     "weight": 0.0,
+     "val_log_loss": 0.69308,
+     "val_log_loss_market": 0.69308,
+     "games": 1215
+    }
+   },
+   "ev_threshold_scan": {
+    "0.01": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.02": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.03": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.04": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.05": {
+     "bets": 0,
+     "roi": null
+    }
+   }
+  },
+  "held_out": {
+   "spread": {
+    "games": 1307,
+    "brier_market": 0.24974,
+    "brier_blend": 0.2499
+   },
+   "total": {
+    "games": 1307,
+    "brier_market": 0.24992,
+    "brier_blend": 0.24992
+   },
+   "classes_single_book": {
+    "spread": {
+     "red": {
+      "games": 1304,
+      "roi_if_bet": -0.0737
+     },
+     "yellow": {
+      "games": 3,
+      "roi_if_bet": 0.9274
+     }
+    },
+    "total": {
+     "red": {
+      "games": 1307,
+      "roi_if_bet": -0.0755
+     }
+    }
+   }
+  }
+ },
+ "nfl": {
+  "splits": {
+   "val": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "test": [
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "validation": {
+   "trust": {
+    "spread": {
+     "weight": 0.05,
+     "val_log_loss": 0.69208,
+     "val_log_loss_market": 0.69211,
+     "games": 1481
+    },
+    "total": {
+     "weight": 0.0,
+     "val_log_loss": 0.69289,
+     "val_log_loss_market": 0.69289,
+     "games": 1505
+    }
+   },
+   "ev_threshold_scan": {
+    "0.01": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.02": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.03": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.04": {
+     "bets": 0,
+     "roi": null
+    },
+    "0.05": {
+     "bets": 0,
+     "roi": null
+    }
+   }
+  },
+  "held_out": {
+   "spread": {
+    "games": 1009,
+    "brier_market": 0.25007,
+    "brier_blend": 0.25024
+   },
+   "total": {
+    "games": 1028,
+    "brier_market": 0.25007,
+    "brier_blend": 0.25007
+   },
+   "classes_single_book": {
+    "spread": {
+     "red": {
+      "games": 1035,
+      "roi_if_bet": -0.0582
+     }
+    },
+    "total": {
+     "red": {
+      "games": 1035,
+      "roi_if_bet": 0.0065
+     }
+    }
+   }
+  }
+ }
+}

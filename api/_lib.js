@@ -1,5 +1,6 @@
 // Shared helpers. Files starting with "_" are not turned into routes by Vercel.
 import { SITE_CONFIG } from "./_config.js";
+import { classify as gzClassify, GZ_CONFIG } from "../lib/gz.js";
 
 // ---------- Redis (Upstash REST, no packages needed) ----------
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -176,7 +177,7 @@ export async function captureOdds(sport, model, inj = null) {
     const c = confidence(sport, g, p, injuries, news, snaps[0]?.spread ?? null);
     if (c) { snap.cf = c.score; snap.side = c.side; }
     cmds.push(["RPUSH", `snaps:${g.id}`, JSON.stringify(snap)]);
-    const entry = ledgerEntry(sport, model, g, p, c, injuries, t);
+    const entry = ledgerEntry(sport, model, g, p, c, injuries, t, !(inj && inj.error));
     cmds.push(["RPUSH", ledgerKey(sport, t), JSON.stringify(entry)]);
     cmds.push(["SADD", k(sport, "ledger:months"), t.slice(0, 7)]);
     cmds.push(["SET", `game:${g.id}`, JSON.stringify({ commence_time: g.commence_time, home: g.home_abbr, away: g.away_abbr })]);
@@ -248,7 +249,15 @@ export function bestBook(books, side) {
   return best;
 }
 
-export function ledgerEntry(sport, model, g, pred, conf, injuries, t) {
+// Green Zone 2.0 at capture time, rated on every book (the board re-rates on your books).
+export function greenZone(sport, g, pred, injuries, injuriesOk = true, oddsAgeMin = 0, books = null) {
+  const uncertain = [...(injuries?.home || []), ...(injuries?.away || [])]
+    .filter((x) => x.key && !x.longTerm && (x.level === "questionable" || x.level === "doubtful")).map((x) => x.name);
+  const ctx = { oddsAgeMin, injuriesOk, uncertain, books };
+  return { spread: gzClassify(sport.id, "spread", g, pred, ctx), total: gzClassify(sport.id, "total", g, pred, ctx) };
+}
+
+export function ledgerEntry(sport, model, g, pred, conf, injuries, t, injuriesOk = true) {
   const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
   const inj = (list) => (list || []).filter((x) => x.key || x.impact != null)
     .map((x) => ({ n: x.name, l: x.level, v: r2(x.impact) }));
@@ -262,6 +271,11 @@ export function ledgerEntry(sport, model, g, pred, conf, injuries, t) {
     best: { home: bestBook(g.books, "home"), away: bestBook(g.books, "away"),
             over: bestBook(g.books, "over"), under: bestBook(g.books, "under") },
     green: conf ? { score: conf.score, side: conf.side } : null,
+    gz_version: GZ_CONFIG.version,
+    gz: Object.fromEntries(Object.entries(greenZone(sport, g, pred, injuries, injuriesOk)).map(([m, r]) => [m, {
+      cls: r.cls, side: r.side ?? null, line: r.line ?? null, price: r.price ?? null, book: r.book ?? null,
+      ev: r.ev == null ? null : Math.round(r.ev * 10000) / 10000, p_market: r.p_market == null ? null : Math.round(r.p_market * 10000) / 10000,
+    }])),
     injuries: injuries ? { home: inj(injuries.home), away: inj(injuries.away) } : null,
   };
 }
