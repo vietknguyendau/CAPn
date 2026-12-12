@@ -1,0 +1,211 @@
+{
+ "sport": "nhl",
+ "games": 7073,
+ "selection_seasons": [
+  2023,
+  2024,
+  2025
+ ],
+ "held_out": [
+  2026,
+  2027
+ ],
+ "MARGIN": {
+  "chosen": [
+   "D_XGPCT_SZN",
+   "D_GFPCT_SZN",
+   "D_B2B",
+   "D_REST",
+   "D_XGPCT_EW",
+   "D_PPXG_SZN",
+   "D_PKXGA_SZN",
+   "D_GSAX_SZN"
+  ],
+  "steps": [
+   {
+    "added": "goal share",
+    "mae_change": {
+     "2023": -0.0236,
+     "2024": -0.023,
+     "2025": -0.0094
+    }
+   },
+   {
+    "added": "rest and back-to-backs",
+    "mae_change": {
+     "2023": -0.006,
+     "2024": -0.0058,
+     "2025": -0.0107
+    }
+   },
+   {
+    "added": "recency-weighted xG share",
+    "mae_change": {
+     "2023": -0.0054,
+     "2024": -0.0042,
+     "2025": -0.0043
+    }
+   },
+   {
+    "added": "special teams",
+    "mae_change": {
+     "2023": -0.004,
+     "2024": -0.0053,
+     "2025": 0.0027
+    }
+   },
+   {
+    "added": "goaltending (GSAx)",
+    "mae_change": {
+     "2023": 0.0001,
+     "2024": -0.0001,
+     "2025": -0.0003
+    }
+   },
+   {
+    "stopped": true,
+    "best_remaining": "shot-attempt share (Corsi)",
+    "its_change": {
+     "2023": -0.0002,
+     "2024": 0.0003,
+     "2025": -0.0
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2026": 2.116,
+     "2027": 2.118
+    },
+    "sd": 2.548,
+    "spread": {
+     "games": 1446,
+     "brier_model": 0.22786,
+     "brier_market": 0.22518,
+     "log_loss_model": 0.64827,
+     "log_loss_market": 0.64234,
+     "ev_bets": 1038,
+     "roi": -0.0346,
+     "roi_ci": [
+      -0.0899,
+      0.0214
+     ]
+    },
+    "moneyline": {
+     "games": 1448,
+     "brier_model": 0.24004,
+     "brier_market": 0.23852,
+     "log_loss_model": 0.67271,
+     "log_loss_market": 0.66954,
+     "ev_bets": 1039,
+     "roi": -0.0438,
+     "roi_ci": [
+      -0.1066,
+      0.0216
+     ]
+    },
+    "closing_line_mae": null,
+    "model_mae_same_games": 2.152
+   },
+   "chosen": {
+    "mae": {
+     "2026": 2.11,
+     "2027": 2.086
+    },
+    "sd": 2.532,
+    "spread": {
+     "games": 1446,
+     "brier_model": 0.22676,
+     "brier_market": 0.22518,
+     "log_loss_model": 0.64558,
+     "log_loss_market": 0.64234,
+     "ev_bets": 851,
+     "roi": -0.021,
+     "roi_ci": [
+      -0.0849,
+      0.0434
+     ]
+    },
+    "moneyline": {
+     "games": 1448,
+     "brier_model": 0.23899,
+     "brier_market": 0.23852,
+     "log_loss_model": 0.67049,
+     "log_loss_market": 0.66954,
+     "ev_bets": 876,
+     "roi": -0.0057,
+     "roi_ci": [
+      -0.0782,
+      0.064
+     ]
+    },
+    "closing_line_mae": null,
+    "model_mae_same_games": 2.14
+   }
+  }
+ },
+ "TOTAL": {
+  "chosen": [
+   "S_XGF_SZN",
+   "S_XGA_SZN"
+  ],
+  "steps": [
+   {
+    "stopped": true,
+    "best_remaining": "actual goals",
+    "its_change": {
+     "2023": -0.0145,
+     "2024": 0.0013,
+     "2025": 0.0037
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2026": 1.838,
+     "2027": 1.89
+    },
+    "sd": 2.295,
+    "total": {
+     "games": 1445,
+     "brier_model": 0.2543,
+     "brier_market": 0.24911,
+     "log_loss_model": 0.70204,
+     "log_loss_market": 0.69137,
+     "ev_bets": 1035,
+     "roi": -0.0616,
+     "roi_ci": [
+      -0.1188,
+      -0.0035
+     ]
+    },
+    "closing_line_mae": 1.845,
+    "model_mae_same_games": 1.846
+   },
+   "chosen": {
+    "mae": {
+     "2026": 1.838,
+     "2027": 1.89
+    },
+    "sd": 2.295,
+    "total": {
+     "games": 1445,
+     "brier_model": 0.2543,
+     "brier_market": 0.24911,
+     "log_loss_model": 0.70204,
+     "log_loss_market": 0.69137,
+     "ev_bets": 1035,
+     "roi": -0.0616,
+     "roi_ci": [
+      -0.1188,
+      -0.0035
+     ]
+    },
+    "closing_line_mae": 1.845,
+    "model_mae_same_games": 1.846
+   }
+  }
+ }
+}

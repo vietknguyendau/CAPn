@@ -1,0 +1,23 @@
+{
+  "version": "nhl-1.0",
+  "_note": "Inputs chosen out of sample by model/backtest/select_sport.py. Hand-set: prior_games, regress_to_league, ew_halflife, ridge_alpha, n_seasons.",
+  "n_seasons": 6,
+  "prior_games": 15,
+  "regress_to_league": 0.35,
+  "ew_halflife": 10,
+  "ridge_alpha": 1.0,
+  "margin_features": [
+    "D_XGPCT_SZN",
+    "D_GFPCT_SZN",
+    "D_B2B",
+    "D_REST",
+    "D_XGPCT_EW",
+    "D_PPXG_SZN",
+    "D_PKXGA_SZN",
+    "D_GSAX_SZN"
+  ],
+  "total_features": [
+    "S_XGF_SZN",
+    "S_XGA_SZN"
+  ]
+}

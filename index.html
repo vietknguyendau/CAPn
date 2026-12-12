@@ -287,16 +287,16 @@ const SPORT = {
     amber: "Green Zone 2.0 rates each spread and total. Green: a price at one of your books beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, our model agrees, the odds are fresh and no key player (including the QB) is questionable. Yellow: some value, but one of those checks fails (tap Why). Red: no side has positive value after the vig, which is most games. Gray: can't judge yet. Spread values count NFL key numbers: games land on 3 and 7 far more often than other margins. Only starters are listed (from recent snap counts). Injuries come from ESPN.",
     empty: "NFL lines for next week usually post Sunday night.",
     noModel: "The NFL model updates itself on GitHub. Open your repo's Actions tab and run NFL model once to get started." },
-  // Lines-only sports: market spreads, totals and the best price at each book. No model yet, so no leans,
-  // Green Zone or pick history; odds are captured only when you tap the button (2 requests a tap).
-  ncaaf: { name: "NCAAF", spread: "3", total: "4", bigSpread: 7, bigTotal: 7, linesOnly: true,
-    amber: "College football is lines only for now: the market spread and total (median across US books), how they've moved since the first capture, and the best number at each of your books. There's no model, injury tracking or Green Zone for college yet. Odds are captured only when you tap Capture odds now (2 requests each time).",
+  // College football and hockey: model numbers come from their own Python models (no injury feed or
+  // pick history yet); Green Zone settings were learned on past seasons like NBA and NFL.
+  ncaaf: { name: "NCAAF", spread: "3", total: "4", bigSpread: 10, bigTotal: 10, noHistory: true, noH1: true,
+    amber: "Green Zone 2.0 rates each spread and total, the same way as NBA and NFL: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with our model agreeing and fresh odds (3 hours). The college model uses opponent-adjusted points and success rate re-fit every week, team talent and returning production early in the season, home field and rest; it moves the market's probability only 10% of the way toward its own, the weight earned on past seasons. Spread values count key numbers (3, 7, 10, 14). No injury feed for college. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "Bowl and playoff lines usually post days ahead.",
-    noModel: "College football is lines only for now." },
-  nhl: { name: "NHL", spread: "1.5", total: "0.5", bigSpread: 1.5, bigTotal: 1, linesOnly: true, spreadLabel: "Puck line",
-    amber: "NHL is lines only for now: the puck line (almost always 1.5 goals, so compare the prices), the total, how they've moved since the first capture, and the best price at each of your books. There's no model, injury tracking or Green Zone for hockey yet. Odds are captured only when you tap Capture odds now (2 requests each time).",
+    noModel: "The college model updates itself on GitHub (Actions, NCAAF model)." },
+  nhl: { name: "NHL", spread: "1.5", total: "0.5", bigSpread: 1.5, bigTotal: 1, noHistory: true, noH1: true, spreadLabel: "Puck line",
+    amber: "Green Zone 2.0 rates the puck line and total, the same way as NBA and NFL: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with our model agreeing and fresh odds (90 minutes). The hockey model uses 5-on-5 expected-goals share (season and recent), goal share, special teams, goaltending, rest and back-to-backs; it moves the market's probability 15% of the way toward its own on the puck line and not at all on totals, the weights earned on past seasons. Puck-line values account for how often games end by one goal or an empty-net two. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "NHL lines usually post the morning of the game.",
-    noModel: "NHL is lines only for now." },
+    noModel: "The hockey model updates itself on GitHub (Actions, NHL model)." },
 };
 let sport = "nba";
 let view = "board";
@@ -314,9 +314,10 @@ const store = {
 const sk = (id) => (sport === "nba" ? id : `${sport}:${id}`);
 function applySport() {
   const S = SPORT[sport];
-  if (S.linesOnly && view === "history") view = "board";   // no model yet, so nothing to grade
-  document.querySelector('[data-view="history"]').hidden = Boolean(S.linesOnly);
-  for (const id of ["barInfo", "h1Info"]) $(id).hidden = Boolean(S.linesOnly);
+  if ((S.linesOnly || S.noHistory) && view === "history") view = "board";   // no pick history to grade yet
+  document.querySelector('[data-view="history"]').hidden = Boolean(S.linesOnly || S.noHistory);
+  $("barInfo").hidden = Boolean(S.linesOnly);
+  $("h1Info").hidden = Boolean(S.linesOnly || S.noH1);
   $("title").textContent = view === "history" ? `${S.name} pick history` : `${S.name} line board`;
   document.title = `CapNTheLines · ${$("title").textContent}`;
   $("spreadMin").value = store.get(sk("spreadMin"), S.spread);

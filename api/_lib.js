@@ -93,14 +93,15 @@ const NHL_TEAMS = {
   "Vegas Golden Knights": "VGK", "Washington Capitals": "WSH", "Winnipeg Jets": "WPG",
 };
 
-// linesOnly: market lines, best prices and line history only (no model, injuries or Green Zone yet).
-// fullNames: show school names; college has too many teams for clean abbreviations.
+// precomputed: the Python model uploads a prediction per upcoming game (matched here by team and date).
+// espn null: no injury feed for that sport. fullNames: show school names (too many colleges to abbreviate).
+// linesOnly (unused now): market lines and best prices only, no model or Green Zone.
 export const SPORTS = {
   nba: { id: "nba", odds: "basketball_nba", espn: "basketball/nba", teams: NBA_TEAMS, prefix: "", staleMin: 30 },
   nfl: { id: "nfl", odds: "americanfootball_nfl", espn: "football/nfl", teams: NFL_TEAMS, prefix: "nfl:", staleMin: 120 },
   ncaaf: { id: "ncaaf", odds: "americanfootball_ncaaf", espn: null, teams: {}, prefix: "ncaaf:", staleMin: 180,
-           linesOnly: true, fullNames: true },
-  nhl: { id: "nhl", odds: "icehockey_nhl", espn: null, teams: NHL_TEAMS, prefix: "nhl:", staleMin: 60, linesOnly: true },
+           precomputed: true, fullNames: true },
+  nhl: { id: "nhl", odds: "icehockey_nhl", espn: null, teams: NHL_TEAMS, prefix: "nhl:", staleMin: 60, precomputed: true },
 };
 
 export function sportFrom(req) {
@@ -368,7 +369,32 @@ function daysBetween(a, b) {
 
 export function predict(sport, model, g, injuries = null) {
   if (sport.linesOnly) return null;
+  if (sport.precomputed) return predictPrecomputed(sport, model, g);
   return sport.id === "nfl" ? predictNFL(model, g) : predictNBA(model, g, injuries);
+}
+
+// Team names in one form (matches ncaaf_model.norm): no accents, punctuation or case.
+export function teamKey(name) {
+  return String(name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+}
+// The Odds API and ESPN name a few colleges differently.
+const NAME_ALIASES = { "appalachian state mountaineers": "app state mountaineers", "louisiana monroe warhawks": "ul monroe warhawks",
+  "southern mississippi golden eagles": "southern miss golden eagles", "massachusetts minutemen": "umass minutemen",
+  "connecticut huskies": "uconn huskies", "miami oh redhawks": "miami oh redhawks", "sam houston state bearkats": "sam houston bearkats" };
+
+// NCAAF and NHL predictions are computed by their Python models; find this game's row. College games at
+// neutral sites can list home and away the other way round, so a swapped match flips the margin.
+function predictPrecomputed(sport, model, g) {
+  const day = gameDay(g.commence_time);
+  const key = (x) => { const n = teamKey(x); return NAME_ALIASES[n] || n; };
+  const same = (a, b) => (sport.fullNames ? key(a) === key(b) : a === b);
+  const near = (x) => Math.abs(daysBetween(x.gameday, day)) <= 1;
+  const list = model.predictions || [];
+  let p = list.find((x) => near(x) && same(x.home, g.home_abbr) && same(x.away, g.away_abbr));
+  if (p) return { margin: p.margin, total: p.total };
+  p = list.find((x) => near(x) && same(x.home, g.away_abbr) && same(x.away, g.home_abbr));
+  return p ? { margin: -p.margin, total: p.total } : null;
 }
 
 // NFL predictions are computed by nfl_model.py; here we just find this game's row.
@@ -490,7 +516,7 @@ function level(inj) {
 }
 
 export async function getInjuries(sport) {
-  if (sport.linesOnly) return { t: null, teams: {} };      // no injury tracking for lines-only sports yet
+  if (sport.linesOnly || !sport.espn) return { t: null, teams: {} };   // no injury feed for this sport
   let cached = null;
   try { cached = await getJSON(k(sport, "injuries:latest")); } catch {}
   if (cached && Date.now() - Date.parse(cached.t) < 20 * 60000) return cached;
@@ -577,7 +603,7 @@ export function newsAlerts(sport, model, g, changes, snaps) {
 
 // Injuries for one team, with minutes from the model so we know who matters.
 export function teamInjuries(sport, inj, model, team) {
-  if (sport.linesOnly) return [];
+  if (sport.linesOnly || !sport.espn) return [];
   return sport.id === "nfl" ? nflInjuries(inj, model, team) : nbaInjuries(inj, model, team);
 }
 

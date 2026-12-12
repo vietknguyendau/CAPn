@@ -76,7 +76,7 @@ def probs(r, P, side_kind):
         q = gz.no_vig(r.price_home, r.price_away)
         mu_f = r.pred_margin
     else:
-        sd_m, sd_f, w8, side, line = P["sd_market_total"], P["sd_model_total"], None, "over", r.total_line
+        sd_m, sd_f, w8, side, line = P["sd_market_total"], P["sd_model_total"], P.get("total_weights"), "over", r.total_line
         q = gz.no_vig(r.price_over, r.price_under)
         mu_f = r.pred_total
     mu_m = gz.center_from_price(q, side, line, sd_m, w8)

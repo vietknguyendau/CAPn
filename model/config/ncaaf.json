@@ -1,0 +1,22 @@
+{
+  "version": "ncaaf-1.0",
+  "_note": "Inputs chosen out of sample by model/backtest/select_sport.py (selection seasons, then held-out seasons). Hand-set: prev_season_weight, rating_alpha, ridge_alpha, n_seasons.",
+  "n_seasons": 8,
+  "prev_season_weight": 0.35,
+  "rating_alpha": 2.0,
+  "ridge_alpha": 1.0,
+  "margin_features": [
+    "D_PTS",
+    "HOME",
+    "D_TALENT_EARLY",
+    "D_RET_EARLY",
+    "D_SR",
+    "D_TALENT",
+    "D_REST"
+  ],
+  "total_features": [
+    "S_PTS",
+    "S_PLAYS",
+    "S_EPA"
+  ]
+}

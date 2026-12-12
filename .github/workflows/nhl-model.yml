@@ -1,0 +1,25 @@
+name: NHL model
+
+# Daily: rebuild NHL ratings from free play-by-play and upload predictions for upcoming games.
+on:
+  schedule:
+    - cron: "13 16 * 1-6,9-12 *"
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages
+        run: pip install pandas numpy pyarrow scikit-learn scipy requests
+      - name: Train and upload
+        env:
+          BOARD_URL: ${{ secrets.BOARD_URL }}
+          MODEL_SECRET: ${{ secrets.MODEL_SECRET }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_BYPASS }}
+        run: python model/nhl_model.py

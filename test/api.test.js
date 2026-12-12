@@ -97,7 +97,7 @@ test("a capture saves line snapshots and appends one ledger entry per upcoming g
   assert.equal(store.lists[`ledger:${month}`].length, 2);
 });
 
-test("NCAAF and NHL are lines-only: school names kept, NHL abbreviated, no injuries or model", async () => {
+test("NCAAF and NHL: school names kept, NHL abbreviated, no injury feed", async () => {
   assert.equal(L.abbr("Army Black Knights", L.SPORTS.ncaaf), "Army Black Knights");
   assert.equal(L.abbr("Montréal Canadiens", L.SPORTS.nhl), "MTL");
   assert.equal(L.abbr("Utah Mammoth", L.SPORTS.nhl), "UTA");
@@ -112,7 +112,7 @@ const GZ = await import("../lib/gz.js");
 
 test("Green Zone settings match model/config/greenzone.json", () => {
   const json = JSON.parse(readFileSync(new URL("../model/config/greenzone.json", import.meta.url)));
-  for (const key of ["version", "locked_at", "rules", "nba", "nfl"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
+  for (const key of ["version", "locked_at", "rules", "nba", "nfl", "ncaaf", "nhl"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
 });
 
 test("JavaScript reproduces the Python math (test/gz_vectors.json)", () => {
@@ -120,7 +120,7 @@ test("JavaScript reproduces the Python math (test/gz_vectors.json)", () => {
   for (const c of cases) {
     const C = GZ.GZ_CONFIG[c.sport];
     const sd = c.kind === "spread" ? C.sd_market_margin : C.sd_market_total;
-    const w8 = c.kind === "spread" ? C.margin_weights : null;
+    const w8 = c.kind === "spread" ? C.margin_weights : (C.total_weights || null);
     const center = GZ.centerFromPrice(GZ.noVig(c.pa, c.pb), c.side, c.line, sd, w8);
     assert.ok(Math.abs(center - c.center) < 1e-3, `center ${center} vs ${c.center}`);
     const o = GZ.outcome(GZ.dist(c.center, sd, w8), c.side, c.alt);
@@ -169,14 +169,29 @@ test("Green Zone: NFL key numbers make +3 worth far more than +2.5", () => {
   assert.ok(at3.push > 1.5 * GZ.outcome(flat, "away", 3).push);
 });
 
-test("lines-only sports capture without a Green Zone rating", async () => {
+test("NCAAF and NHL captures carry a Green Zone rating (Gray until their model uploads)", async () => {
   const odds = await L.captureOdds(L.SPORTS.nhl, null, null);
   const month = odds.captured_at.slice(0, 7);
   const e = (store.lists[`nhl:ledger:${month}`] || []).map((x) => JSON.parse(x)).at(-1);
   assert.ok(e);
-  assert.equal(e.gz, null);
   assert.equal(e.pred, null);
+  assert.equal(e.gz.spread.cls, "gray");
 });
+
+test("NCAAF and NHL predictions are matched by team and date, including swapped neutral-site games", () => {
+  const ncaaf = { predictions: [
+    { home: "Hawai\u02bbi Rainbow Warriors", away: "App State Mountaineers", gameday: "2026-12-19", margin: 3.5, total: 55 },
+    { home: "Navy Midshipmen", away: "Army Black Knights", gameday: "2026-12-12", margin: 6, total: 38 }] };
+  const d = (x) => `${x}T20:00:00Z`;
+  let p = L.predict(L.SPORTS.ncaaf, ncaaf, { home_abbr: "Hawaii Rainbow Warriors", away_abbr: "Appalachian State Mountaineers", commence_time: d("2026-12-19") });
+  assert.deepEqual(p, { margin: 3.5, total: 55 });
+  p = L.predict(L.SPORTS.ncaaf, ncaaf, { home_abbr: "Army Black Knights", away_abbr: "Navy Midshipmen", commence_time: d("2026-12-12") });
+  assert.deepEqual(p, { margin: -6, total: 38 });                        // listed the other way round
+  assert.equal(L.predict(L.SPORTS.ncaaf, ncaaf, { home_abbr: "Navy Midshipmen", away_abbr: "Army Black Knights", commence_time: d("2026-12-25") }), null);
+  const nhl = { predictions: [{ home: "TBL", away: "MTL", gameday: "2026-12-12", margin: 0.4, total: 6.1 }] };
+  assert.deepEqual(L.predict(L.SPORTS.nhl, nhl, { home_abbr: L.abbr("Tampa Bay Lightning", L.SPORTS.nhl), away_abbr: L.abbr("Montréal Canadiens", L.SPORTS.nhl), commence_time: d("2026-12-12") }), { margin: 0.4, total: 6.1 });
+});
+
 
 test("NBA prediction finds model inputs by name and refuses to guess a missing one", () => {
   const team = (net, ew, sos, clean) => ({ NET_L10: net, NET_SZN: net, NET_EW5: ew, SOS: sos, CLEAN_SZN: clean, CLEAN_L10: clean,

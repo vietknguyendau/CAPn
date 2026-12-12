@@ -1,0 +1,201 @@
+{
+ "sport": "ncaaf",
+ "games": 7789,
+ "selection_seasons": [
+  2022,
+  2023,
+  2024
+ ],
+ "held_out": [
+  2025,
+  2026
+ ],
+ "MARGIN": {
+  "chosen": [
+   "D_PTS",
+   "HOME",
+   "D_TALENT_EARLY",
+   "D_RET_EARLY",
+   "D_SR",
+   "D_TALENT",
+   "D_REST"
+  ],
+  "steps": [
+   {
+    "added": "talent, early season",
+    "mae_change": {
+     "2022": -1.1033,
+     "2023": -0.9404,
+     "2024": -1.1061
+    }
+   },
+   {
+    "added": "returning production, early",
+    "mae_change": {
+     "2022": -0.0833,
+     "2023": -0.0394,
+     "2024": -0.111
+    }
+   },
+   {
+    "added": "success rate",
+    "mae_change": {
+     "2022": -0.0518,
+     "2023": -0.0075,
+     "2024": -0.0152
+    }
+   },
+   {
+    "added": "talent, all season",
+    "mae_change": {
+     "2022": -0.0253,
+     "2023": -0.0634,
+     "2024": 0.0409
+    }
+   },
+   {
+    "added": "rest and byes",
+    "mae_change": {
+     "2022": -0.0005,
+     "2023": -0.0023,
+     "2024": -0.0121
+    }
+   },
+   {
+    "stopped": true,
+    "best_remaining": "EPA per play",
+    "its_change": {
+     "2022": 0.0209,
+     "2023": -0.0011,
+     "2024": -0.0006
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2025": 13.661,
+     "2026": 14.689
+    },
+    "sd": 17.817,
+    "spread": {
+     "games": 863,
+     "brier_model": 0.27519,
+     "brier_market": 0.24958,
+     "log_loss_model": 0.75099,
+     "log_loss_market": 0.6923,
+     "ev_bets": 778,
+     "roi": -0.0689,
+     "roi_ci": [
+      -0.1362,
+      -0.0012
+     ]
+    },
+    "closing_line_mae": 12.007,
+    "model_mae_same_games": 14.166
+   },
+   "chosen": {
+    "mae": {
+     "2025": 12.441,
+     "2026": 13.068
+    },
+    "sd": 16.216,
+    "spread": {
+     "games": 863,
+     "brier_model": 0.26609,
+     "brier_market": 0.24958,
+     "log_loss_model": 0.72923,
+     "log_loss_market": 0.6923,
+     "ev_bets": 743,
+     "roi": -0.0717,
+     "roi_ci": [
+      -0.1375,
+      -0.0053
+     ]
+    },
+    "closing_line_mae": 12.007,
+    "model_mae_same_games": 12.749
+   }
+  }
+ },
+ "TOTAL": {
+  "chosen": [
+   "S_PTS",
+   "S_PLAYS",
+   "S_EPA"
+  ],
+  "steps": [
+   {
+    "added": "pace (plays)",
+    "mae_change": {
+     "2022": -0.0033,
+     "2023": -0.0052,
+     "2024": -0.0775
+    }
+   },
+   {
+    "added": "EPA per play",
+    "mae_change": {
+     "2022": -0.0586,
+     "2023": -0.0047,
+     "2024": -0.0118
+    }
+   },
+   {
+    "stopped": true,
+    "best_remaining": "success rate",
+    "its_change": {
+     "2022": 0.0002,
+     "2023": 0.0053,
+     "2024": 0.0
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2025": 12.838,
+     "2026": 12.893
+    },
+    "sd": 16.233,
+    "total": {
+     "games": 872,
+     "brier_model": 0.26638,
+     "brier_market": 0.25061,
+     "log_loss_model": 0.72766,
+     "log_loss_market": 0.69438,
+     "ev_bets": 714,
+     "roi": -0.0995,
+     "roi_ci": [
+      -0.1716,
+      -0.0294
+     ]
+    },
+    "closing_line_mae": 12.267,
+    "model_mae_same_games": 12.865
+   },
+   "chosen": {
+    "mae": {
+     "2025": 12.762,
+     "2026": 12.836
+    },
+    "sd": 16.187,
+    "total": {
+     "games": 872,
+     "brier_model": 0.26467,
+     "brier_market": 0.25061,
+     "log_loss_model": 0.72405,
+     "log_loss_market": 0.69438,
+     "ev_bets": 696,
+     "roi": -0.0861,
+     "roi_ci": [
+      -0.1558,
+      -0.0119
+     ]
+    },
+    "closing_line_mae": 12.267,
+    "model_mae_same_games": 12.799
+   }
+  }
+ }
+}

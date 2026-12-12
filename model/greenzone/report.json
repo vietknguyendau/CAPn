@@ -159,5 +159,93 @@
     }
    }
   }
+ },
+ "ncaaf": {
+  "validation_trust": {
+   "spread": {
+    "weight": 0.1,
+    "val_log_loss": 0.69282,
+    "val_log_loss_market": 0.69309,
+    "games": 2711
+   },
+   "total": {
+    "weight": 0.1,
+    "val_log_loss": 0.69292,
+    "val_log_loss_market": 0.69323,
+    "games": 2712
+   }
+  },
+  "held_out": {
+   "spread": {
+    "games": 1823,
+    "brier_market": 0.2498,
+    "brier_blend": 0.24961
+   },
+   "total": {
+    "games": 1835,
+    "brier_market": 0.25029,
+    "brier_blend": 0.25066
+   },
+   "classes_single_book": {
+    "spread:red": {
+     "games": 1624,
+     "roi_if_bet": -0.0503
+    },
+    "spread:yellow": {
+     "games": 211,
+     "roi_if_bet": -0.0438
+    },
+    "total:red": {
+     "games": 1793,
+     "roi_if_bet": -0.0491
+    },
+    "total:yellow": {
+     "games": 42,
+     "roi_if_bet": -0.2713
+    }
+   }
+  }
+ },
+ "nhl": {
+  "validation_trust": {
+   "spread": {
+    "weight": 0.15,
+    "val_log_loss": 0.64515,
+    "val_log_loss_market": 0.64536,
+    "games": 2567
+   },
+   "total": {
+    "weight": 0.0,
+    "val_log_loss": 0.67283,
+    "val_log_loss_market": 0.67283,
+    "games": 2559
+   }
+  },
+  "held_out": {
+   "spread": {
+    "games": 1444,
+    "brier_market": 0.22513,
+    "brier_blend": 0.22514
+   },
+   "total": {
+    "games": 1444,
+    "brier_market": 0.24909,
+    "brier_blend": 0.24909
+   },
+   "classes_single_book": {
+    "spread:red": {
+     "games": 1436,
+     "roi_if_bet": -0.0506
+    },
+    "spread:yellow": {
+     "games": 8,
+     "roi_if_bet": -0.3326
+    },
+    "total:red": {
+     "games": 1444,
+     "roi_if_bet": -0.0258
+    }
+   }
+  }
  }
 }
