@@ -40,6 +40,9 @@ import config  # noqa: E402
 CFG = config.load("nba")   # versioned settings (model/config/nba.json)
 N_SEASONS = CFG["n_seasons"]      # ESPN labels a season by its end year: 2027 = 2026-27
 ROLL = 10          # keep at 10: the website expects L10 feature names
+EW_HALFLIVES = (5, 10, 20)    # recency-weighted ratings, in games (Phase C candidates)
+PBP_COLS = ["CLEAN", "PAR3", "RIM", "TRANS", "GT_MIN"]
+PBP_STATS = None              # set by build() when play-by-play stats are loaded
 PRIOR_GAMES = CFG["prior_games"]   # last season counts like this many games; fades as games pile up
 REGRESS = CFG["regress_to_league"]     # pull last season toward league average (roster turnover)
 RATINGS = ["ORTG", "DRTG", "NET", "PACE"]
@@ -160,6 +163,43 @@ def team_games(tb):
                                     (n * cur.fillna(0) + PRIOR_GAMES * df[f"PRIOR_{col}"]) / (n + PRIOR_GAMES))
         df[f"{col}_L{ROLL}"] = g[col].transform(
             lambda s: s.shift(1).rolling(ROLL, min_periods=3).mean()).fillna(df[f"{col}_SZN"])
+
+    # Candidate inputs (Phase C): last-20 window, recency-weighted ratings, strength of schedule, and
+    # play-by-play stats. All use only earlier games; which of them the model uses is set in config.
+    for col in RATINGS:
+        df[f"{col}_L20"] = g[col].transform(lambda s: s.shift(1).rolling(20, min_periods=3).mean()).fillna(df[f"{col}_SZN"])
+        for hl in EW_HALFLIVES:
+            ew = g[col].transform(lambda s, hl=hl: s.shift(1).ewm(halflife=hl, min_periods=1).mean())
+            w = n / (n + PRIOR_GAMES)                     # lean on the prior early in the season, as for _SZN
+            df[f"{col}_EW{hl}"] = np.where(n == 0, df[f"PRIOR_{col}"], w * ew.fillna(0) + (1 - w) * df[f"PRIOR_{col}"])
+    if PBP_STATS is not None and len(PBP_STATS):
+        df = df.merge(PBP_STATS, on=["GAME_ID", "TEAM"], how="left")
+        df = df.sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+        g = df.groupby(["TEAM", "SEASON"])
+        n = g.cumcount()
+        league = df.groupby("SEASON")[PBP_COLS].mean()
+        last = df.groupby(["TEAM", "SEASON"])[PBP_COLS].mean()
+        for col in PBP_COLS:
+            prior = [((1 - REGRESS) * last[col].get((t, s - 1), np.nan) + REGRESS * league[col].get(s - 1, np.nan))
+                     if (t, s - 1) in last.index else league[col].get(s, np.nan) for t, s in zip(df.TEAM, df.SEASON)]
+            prior = pd.Series(prior, index=df.index).fillna(df[col].mean())
+            df[f"PRIOR_{col}"] = prior
+            cnt = g[col].transform(lambda s: s.shift(1).notna().cumsum()).fillna(0)
+            tot = g[col].transform(lambda s: s.shift(1).fillna(0).cumsum()).fillna(0)
+            df[f"{col}_SZN"] = (tot + PRIOR_GAMES * prior) / (cnt + PRIOR_GAMES)
+            df[f"{col}_L10"] = g[col].transform(lambda s: s.shift(1).rolling(10, min_periods=3).mean()).fillna(df[f"{col}_SZN"])
+    else:
+        for col in PBP_COLS:
+            df[f"{col}_SZN"] = np.nan
+            df[f"{col}_L10"] = np.nan
+    # Strength of schedule: average season rating of opponents faced so far (their rating at the time).
+    opp_net = df[["GAME_ID", "TEAM", "NET_SZN"]].rename(columns={"TEAM": "OPP", "NET_SZN": "OPP_NET_AT"})
+    df = df.merge(opp_net, on=["GAME_ID", "OPP"], how="left").sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+    g = df.groupby(["TEAM", "SEASON"])
+    n = g.cumcount()
+    df["SOS"] = g["OPP_NET_AT"].transform(lambda s: s.shift(1).expanding(min_periods=1).mean()).fillna(0)
+    df["SOS"] = df.SOS * n / (n + PRIOR_GAMES)                 # shrink early in the season
+    df["ADJNET_SZN"] = df.NET_SZN + df.SOS
 
     # Rest
     df["REST"] = g["GAME_DATE"].diff().dt.days.clip(upper=4).fillna(4)
@@ -359,7 +399,8 @@ def current_players(p, season, repl, coefs):
 
 
 # ---------- 4. One row per game ----------
-TEAM_FEATS = [f"{c}_{w}" for c in RATINGS for w in [f"L{ROLL}", "SZN"]] + \
+TEAM_FEATS = [f"{c}_{w}" for c in RATINGS for w in [f"L{ROLL}", "SZN", "L20"] + [f"EW{h}" for h in EW_HALFLIVES]] + \
+             [f"{c}_{w}" for c in PBP_COLS for w in ["SZN", "L10"]] + ["SOS", "ADJNET_SZN"] + \
              ["REST", "B2B", "G3IN4", "G4IN6", "TRAVEL", "TZ_EAST", "TRIP", "MISS_VAL"]
 
 BASE_MARGIN = [f"D_NET_L{ROLL}", "D_NET_SZN", "D_REST", "D_B2B", "D_G3IN4"]
@@ -370,8 +411,8 @@ BASE_TOTAL = ["PACE_SZN_H", "PACE_SZN_A", f"PACE_L{ROLL}_H", f"PACE_L{ROLL}_A",
 TRAVEL_TOTAL = ["HOME_ALT"]
 PLAYER_TOTAL = ["S_MISS_VAL"]
 
-MARGIN_FEATS = BASE_MARGIN + TRAVEL_MARGIN + PLAYER_MARGIN
-TOTAL_FEATS = BASE_TOTAL + TRAVEL_TOTAL + PLAYER_TOTAL
+MARGIN_FEATS = CFG.get("margin_features") or (BASE_MARGIN + TRAVEL_MARGIN + PLAYER_MARGIN)
+TOTAL_FEATS = CFG.get("total_features") or (BASE_TOTAL + TRAVEL_TOTAL + PLAYER_TOTAL)
 
 
 def game_rows(tg, miss):
@@ -388,6 +429,8 @@ def game_rows(tg, miss):
     g["TRIP_A"] = g.TRIP_A
     g["HOME_ALT"] = g.TEAM_H.isin(ALTITUDE).astype(int)
     g["S_MISS_VAL"] = g.MISS_VAL_H + g.MISS_VAL_A
+    for c in PBP_COLS:                                   # both teams together, for totals
+        g[f"S_{c}_SZN"] = g[f"{c}_SZN_H"] + g[f"{c}_SZN_A"]
     return g
 
 
@@ -412,6 +455,20 @@ def current_teams(tg, season):
             szn = (n * t[col].mean() + PRIOR_GAMES * prior) / (n + PRIOR_GAMES)
             r[f"{col}_SZN"] = szn
             r[f"{col}_L{ROLL}"] = recent[col].mean() if n >= 3 else szn
+            r[f"{col}_L20"] = t.tail(20)[col].mean() if n >= 3 else szn
+            w = n / (n + PRIOR_GAMES)
+            for hl in EW_HALFLIVES:
+                r[f"{col}_EW{hl}"] = w * float(t[col].ewm(halflife=hl).mean().iloc[-1]) + (1 - w) * prior
+        # Strength of schedule and play-by-play values, including the latest game (as the next game sees them).
+        if "OPP_NET_AT" in t:
+            r["SOS"] = float(t.OPP_NET_AT.mean()) * n / (n + PRIOR_GAMES)
+            r["ADJNET_SZN"] = r["NET_SZN"] + r["SOS"]
+        for col in PBP_COLS:
+            if col in t and f"PRIOR_{col}" in t:
+                vals = t[col].dropna()
+                prior = float(last[f"PRIOR_{col}"])
+                r[f"{col}_SZN"] = (vals.sum() + PRIOR_GAMES * prior) / (len(vals) + PRIOR_GAMES)
+                r[f"{col}_L10"] = float(vals.tail(10).mean()) if len(vals) >= 3 else r[f"{col}_SZN"]
         out[team] = r
     return out
 
@@ -515,8 +572,14 @@ def clean(x):
     return x
 
 
-def build(seasons):
+def build(seasons, with_pbp=None):
+    global PBP_STATS
     tb, pb = load(seasons)
+    if with_pbp if with_pbp is not None else CFG.get("use_pbp", False):
+        import pbp_features
+        st = pbp_features.load_stats(seasons, DATA_DIR or None, os.path.join(DATA_DIR or ".", "pbpcache"))
+        st["TEAM"] = st.ESPN_ABBR.map(site)
+        PBP_STATS = st.drop(columns=["ESPN_ABBR"])
     tg = team_games(tb)
     p = player_rows(pb)
     miss, repl = player_features(p)
@@ -562,7 +625,15 @@ def main():
             payload["total_shift"] = shift
             print(f"Totals recentered by {shift:+.2f} points to match the last {TOTAL_RECENTER} games.")
         payload[target.lower()] = {"intercept": intercept, "features": feats, "coefs": list(final.coef_)}
-        coefs["margin" if target == "MARGIN" else "total"] = c["D_MISS_VAL" if target == "MARGIN" else "S_MISS_VAL"]
+        key = "D_MISS_VAL" if target == "MARGIN" else "S_MISS_VAL"
+        if key in c:
+            coefs["margin" if target == "MARGIN" else "total"] = c[key]
+        else:
+            # The model doesn't use injuries for this target (they didn't help out of sample), but the board still
+            # needs each player's worth to show it and to spot key players. Estimate it with the injury term added.
+            aux = Ridge(alpha=CFG["ridge_alpha"]).fit(games[feats + [key]], games[target])
+            coefs["margin" if target == "MARGIN" else "total"] = float(aux.coef_[-1])
+            payload[f"injuries_in_{target.lower()}"] = False
 
     payload["history"] = history(games, season, seasons[0])
     payload["results"] = recent_results(games)

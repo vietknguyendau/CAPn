@@ -177,3 +177,22 @@ test("lines-only sports capture without a Green Zone rating", async () => {
   assert.equal(e.gz, null);
   assert.equal(e.pred, null);
 });
+
+test("NBA prediction finds model inputs by name and refuses to guess a missing one", () => {
+  const team = (net, ew, sos, clean) => ({ NET_L10: net, NET_SZN: net, NET_EW5: ew, SOS: sos, CLEAN_SZN: clean, CLEAN_L10: clean,
+    PACE_SZN: 100, PACE_L10: 100, ORTG_SZN: 115, DRTG_SZN: 113, last_game: "2026-12-10", recent_dates: ["2026-12-10"], last_loc: "BOS", away_streak: 0 });
+  const model = {
+    teams: { BOS: team(8, 7, -0.5, 9), NYK: team(2, 3, 0.4, 1) }, arenas: {}, altitude: [], injuries_in_margin: false,
+    margin: { intercept: 2, features: ["D_NET_SZN", "D_NET_EW5", "D_SOS", "D_CLEAN_SZN", "D_REST"], coefs: [0.3, 0.2, 0.5, 0.1, 0.5] },
+    total: { intercept: 10, features: ["PACE_SZN_H", "PACE_SZN_A", "ORTG_SZN_H", "S_MISS_VAL"], coefs: [0.5, 0.5, 1, 1] },
+  };
+  const g = { home_abbr: "BOS", away_abbr: "NYK", commence_time: "2026-12-12T00:30:00Z" };
+  const inj = { home: [{ eff_m: -2, eff_t: -1 }], away: [] };
+  const p = L.predict(L.SPORTS.nba, model, g, inj);
+  const expect = 2 + 0.3 * 6 + 0.2 * 4 + 0.5 * -0.9 + 0.1 * 8 + 0.5 * 0;
+  assert.ok(Math.abs(p.margin - expect) < 1e-9);          // injuries not added to the margin in nba-1.1
+  assert.equal(p.inj_margin, 0);
+  assert.ok(Math.abs(p.total - (10 + 50 + 50 + 115 - 1)) < 1e-9);   // still added to the total
+  const broken = { ...model, margin: { ...model.margin, features: [...model.margin.features, "D_UNKNOWN_STAT"], coefs: [...model.margin.coefs, 1] } };
+  assert.equal(L.predict(L.SPORTS.nba, broken, g, inj), null);
+});

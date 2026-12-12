@@ -1,0 +1,48 @@
+{
+ "current": {
+  "2026": {
+   "margin_mae": 11.363,
+   "spread_brier": 0.2648,
+   "spread_log_loss": 0.7242,
+   "brier_market": 0.2499,
+   "ev0_roi": -0.1025
+  },
+  "2027": {
+   "margin_mae": 11.057,
+   "spread_brier": 0.2581,
+   "spread_log_loss": 0.7101,
+   "brier_market": 0.2491,
+   "ev0_roi": -0.054
+  },
+  "all": {
+   "margin_mae": 11.299,
+   "spread_brier": 0.2631,
+   "spread_log_loss": 0.7207,
+   "brier_market": 0.2497,
+   "ev0_roi": -0.0907
+  }
+ },
+ "chosen": {
+  "2026": {
+   "margin_mae": 11.33,
+   "spread_brier": 0.2635,
+   "spread_log_loss": 0.7216,
+   "brier_market": 0.2499,
+   "ev0_roi": -0.0748
+  },
+  "2027": {
+   "margin_mae": 11.045,
+   "spread_brier": 0.2581,
+   "spread_log_loss": 0.7098,
+   "brier_market": 0.2491,
+   "ev0_roi": -0.085
+  },
+  "all": {
+   "margin_mae": 11.27,
+   "spread_brier": 0.2621,
+   "spread_log_loss": 0.7186,
+   "brier_market": 0.2497,
+   "ev0_roi": -0.0771
+  }
+ }
+}

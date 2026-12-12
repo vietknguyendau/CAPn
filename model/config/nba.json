@@ -1,6 +1,6 @@
 {
-  "version": "nba-1.0",
-  "_note": "Hand-set values in use today. Phase A records them; later phases replace each with a value learned on earlier seasons, bumping the version.",
+  "version": "nba-1.1",
+  "_note": "nba-1.1 (Dec 12, 2026): spread inputs chosen out of sample (model/backtest/select_nba.py; selection on 2022-23 to 2024-25, confirmed on held-out 2025-26 and 2026-27). Totals unchanged. Hand-set values remain as noted.",
   "n_seasons": 6,
   "prior_games": 12,
   "regress_to_league": 0.25,
@@ -11,6 +11,30 @@
   "ridge_alpha": 1.0,
   "replacement_level": "pooled",
   "_replacement_level_options": "pooled (all seasons; right for live, leaks in backtests) or prior_season (backtests)",
-  "injury_source": "box_score",
-  "_injury_source_options": "box_score (who actually sat; known only at tip, flagged as leaky) or official_report (league's pre-game report)"
+  "injury_source": "official_report",
+  "_injury_source_options": "box_score (who actually sat; known only at tip, flagged as leaky) or official_report (league's pre-game report)",
+  "margin_features": [
+    "D_NET_L10",
+    "D_NET_SZN",
+    "D_REST",
+    "D_B2B",
+    "D_G3IN4",
+    "D_NET_EW5",
+    "D_SOS",
+    "D_CLEAN_SZN",
+    "D_CLEAN_L10"
+  ],
+  "total_features": [
+    "PACE_SZN_H",
+    "PACE_SZN_A",
+    "PACE_L10_H",
+    "PACE_L10_A",
+    "ORTG_SZN_H",
+    "DRTG_SZN_H",
+    "ORTG_SZN_A",
+    "DRTG_SZN_A",
+    "HOME_ALT",
+    "S_MISS_VAL"
+  ],
+  "use_pbp": true
 }

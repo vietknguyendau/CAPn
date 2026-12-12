@@ -57,12 +57,13 @@ def nba_prices(game_ids, fetch_missing_since=None):
     return saved
 
 
-def nba_data(seasons, injury_source=None, fetch_prices=False):
+def nba_data(seasons, injury_source=None, fetch_prices=False, extra=(), with_pbp=None):
+    """extra: additional feature columns to carry (candidates being tested)."""
     import nba_model as M
     if injury_source:
         M.CFG["injury_source"] = injury_source
     M.CFG["replacement_level"] = "prior_season"      # no season sees its own or later seasons' minutes
-    tg, p, games, repl = M.build(seasons)
+    tg, p, games, repl = M.build(seasons, with_pbp=with_pbp)
     first = min(seasons)
     g = games[games.SEASON_H > first].copy()
     recent = g[g.SEASON_H >= max(seasons)].index if fetch_prices else []
@@ -78,7 +79,7 @@ def nba_data(seasons, injury_source=None, fetch_prices=False):
     for c in ["home_spread", "total_line", "price_home", "price_away", "price_over", "price_under"]:
         out[c] = pd.to_numeric(out[c], errors="coerce")
     out["period"] = out.date.dt.strftime("%G-%V")      # retrain weekly
-    feats = sorted(set(M.MARGIN_FEATS + M.TOTAL_FEATS))
+    feats = sorted(set(M.MARGIN_FEATS + M.TOTAL_FEATS) | set(extra))
     out = pd.concat([out, g[feats]], axis=1).sort_values("date").reset_index(drop=True)
     meta = {"sport": "nba", "margin_feats": M.MARGIN_FEATS, "total_feats": M.TOTAL_FEATS,
             "groups": {"margin": {"base": M.BASE_MARGIN, "travel": M.TRAVEL_MARGIN, "players": M.PLAYER_MARGIN},

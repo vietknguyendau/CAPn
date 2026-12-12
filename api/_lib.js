@@ -417,10 +417,10 @@ function predictNBA(model, g, injuries) {
   const trip = Math.min((a.away_streak ?? 0) + 1, 7);
   const alt = (model.altitude || []).includes(here) ? 1 : 0;
 
-  // Feature names match nba_model.py exactly. Injuries are added below, player by player.
+  // Schedule features computed here; team ratings are looked up by name below, so any feature the
+  // model uses (D_X = home X - away X, X_H / X_A, S_X = home + away) works without code changes.
+  // Injuries are added below, player by player.
   const f = {
-    D_NET_L10: h.NET_L10 - a.NET_L10,
-    D_NET_SZN: h.NET_SZN - a.NET_SZN,
     D_REST: rh - ra,
     D_B2B: (rh === 1 ? 1 : 0) - (ra === 1 ? 1 : 0),
     D_G3IN4: h3 - a3,
@@ -430,12 +430,25 @@ function predictNBA(model, g, injuries) {
     TRIP_A: trip,
     HOME_ALT: alt,
     D_MISS_VAL: 0, S_MISS_VAL: 0,
-    PACE_SZN_H: h.PACE_SZN, PACE_SZN_A: a.PACE_SZN,
-    PACE_L10_H: h.PACE_L10, PACE_L10_A: a.PACE_L10,
-    ORTG_SZN_H: h.ORTG_SZN, DRTG_SZN_H: h.DRTG_SZN,
-    ORTG_SZN_A: a.ORTG_SZN, DRTG_SZN_A: a.DRTG_SZN,
   };
-  const lin = (m) => m.features.reduce((s, k, i) => s + m.coefs[i] * (f[k] ?? 0), m.intercept);
+  const val = (k) => {
+    if (k in f) return f[k];
+    const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+    if (k.startsWith("D_")) { const x = num(h[k.slice(2)]), y = num(a[k.slice(2)]); return x == null || y == null ? null : x - y; }
+    if (k.startsWith("S_")) { const x = num(h[k.slice(2)]), y = num(a[k.slice(2)]); return x == null || y == null ? null : x + y; }
+    if (k.endsWith("_H")) return num(h[k.slice(0, -2)]);
+    if (k.endsWith("_A")) return num(a[k.slice(0, -2)]);
+    return null;
+  };
+  const lin = (m) => {
+    let s = m.intercept;
+    for (let i = 0; i < m.features.length; i++) {
+      const x = val(m.features[i]);
+      if (x == null) return NaN;               // a missing input means no prediction, never a silent zero
+      s += m.coefs[i] * x;
+    }
+    return s;
+  };
   const base = lin(model.margin);
   const baseTotal = lin(model.total);
   if (!Number.isFinite(base) || !Number.isFinite(baseTotal)) return null;
@@ -445,10 +458,13 @@ function predictNBA(model, g, injuries) {
   const adjHome = sum(injuries?.home, "eff_m"), adjAway = sum(injuries?.away, "eff_m");
   const injMargin = adjHome - adjAway;
   const injTotal = sum(injuries?.home, "eff_t") + sum(injuries?.away, "eff_t");
+  // nba-1.1: injuries didn't improve the spread model out of sample, so they aren't added to the margin
+  // (players' values are still shown and still mark key players).
+  const useM = model.injuries_in_margin !== false, useT = model.injuries_in_total !== false;
 
   return {
-    margin: base + injMargin, total: baseTotal + injTotal,
-    base_margin: base, base_total: baseTotal, inj_margin: injMargin, inj_total: injTotal,
+    margin: base + (useM ? injMargin : 0), total: baseTotal + (useT ? injTotal : 0),
+    base_margin: base, base_total: baseTotal, inj_margin: useM ? injMargin : 0, inj_total: useT ? injTotal : 0,
     inj_home: adjHome, inj_away: adjAway,
     rest_home: rh, rest_away: ra, g3_home: h3, g3_away: a3, g4_home: h4, g4_away: a4,
     km_home: Math.round(kmH), km_away: Math.round(kmA), tz_home: tzH, tz_away: tzA,

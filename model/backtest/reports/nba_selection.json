@@ -1,0 +1,141 @@
+{
+ "MARGIN": {
+  "chosen": [
+   "D_NET_L10",
+   "D_NET_SZN",
+   "D_REST",
+   "D_B2B",
+   "D_G3IN4",
+   "D_NET_EW5",
+   "D_SOS",
+   "D_CLEAN_SZN",
+   "D_CLEAN_L10"
+  ],
+  "steps": [
+   {
+    "added": "recency-weighted, 5 games",
+    "mae_change_by_season": {
+     "2023": -0.0048,
+     "2024": -0.0188,
+     "2025": -0.0215
+    }
+   },
+   {
+    "added": "strength of schedule",
+    "mae_change_by_season": {
+     "2023": 0.0173,
+     "2024": -0.016,
+     "2025": -0.0162
+    }
+   },
+   {
+    "added": "garbage-time-filtered margin",
+    "mae_change_by_season": {
+     "2023": 0.0105,
+     "2024": -0.0125,
+     "2025": -0.0007
+    }
+   },
+   {
+    "stopped": "no remaining group helps in 2 of 3 seasons",
+    "best_remaining": "last 20 games",
+    "its_change": {
+     "2023": 0.0145,
+     "2024": 0.0023,
+     "2025": -0.0096
+    }
+   },
+   {
+    "drop_check": "recency-weighted, 5 games",
+    "mae_change_if_removed": {
+     "2023": 0.0028,
+     "2024": 0.018,
+     "2025": 0.0211
+    }
+   },
+   {
+    "drop_check": "strength of schedule",
+    "mae_change_if_removed": {
+     "2023": -0.0082,
+     "2024": 0.0154,
+     "2025": 0.0172
+    }
+   },
+   {
+    "drop_check": "garbage-time-filtered margin",
+    "mae_change_if_removed": {
+     "2023": -0.0105,
+     "2024": 0.0125,
+     "2025": 0.0007
+    }
+   }
+  ],
+  "holdout": {
+   "current": {
+    "mae": {
+     "2026": 11.363,
+     "2027": 11.062
+    },
+    "games_with_lines": 1308,
+    "brier": 0.26399,
+    "log_loss": 0.72272,
+    "brier_market": 0.24974
+   },
+   "chosen": {
+    "mae": {
+     "2026": 11.327,
+     "2027": 11.041
+    },
+    "games_with_lines": 1308,
+    "brier": 0.26295,
+    "log_loss": 0.72047,
+    "brier_market": 0.24974
+   }
+  }
+ },
+ "TOTAL": {
+  "chosen": [
+   "PACE_SZN_H",
+   "PACE_SZN_A",
+   "PACE_L10_H",
+   "PACE_L10_A",
+   "ORTG_SZN_H",
+   "DRTG_SZN_H",
+   "ORTG_SZN_A",
+   "DRTG_SZN_A"
+  ],
+  "steps": [
+   {
+    "stopped": "no remaining group helps in 2 of 3 seasons",
+    "best_remaining": "transition rate",
+    "its_change": {
+     "2023": 0.0052,
+     "2024": -0.0001,
+     "2025": 0.001
+    }
+   }
+  ],
+  "holdout": {
+   "current": {
+    "mae": {
+     "2026": 15.676,
+     "2027": 15.189
+    },
+    "games_with_lines": 1308,
+    "brier": 0.26472,
+    "log_loss": 0.72495,
+    "brier_market": 0.24991
+   },
+   "chosen": {
+    "mae": {
+     "2026": 15.749,
+     "2027": 15.093
+    },
+    "games_with_lines": 1308,
+    "brier": 0.26542,
+    "log_loss": 0.72635,
+    "brier_market": 0.24991
+   }
+  }
+ }
+}
