@@ -1,0 +1,48 @@
+name: Lines archive
+
+# One-off data build (Run workflow in the Actions tab): past closing lines with prices from ESPN for
+# NHL and college football, for grading backtests. Publishes to the lines-archive release; no site change.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "sport:season pairs"
+        default: "nhl:2022,nhl:2023,nhl:2024,nhl:2025,nhl:2026,nhl:2027,ncaaf:2019,ncaaf:2021,ncaaf:2022,ncaaf:2023,ncaaf:2024,ncaaf:2025"
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ inputs.jobs }}' | tr -cd 'a-z0-9:,' | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split(",")))')" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view lines-archive -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create lines-archive -R "$GITHUB_REPOSITORY" --title "Lines archive" \
+            --notes "Past closing lines with prices from ESPN game summaries, for grading NHL and college football backtests."
+  build:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas pyarrow requests
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SP=${{ matrix.job }}; SPORT=${SP%%:*}; SEASON=${SP##*:}
+          python model/lines/build_lines_archive.py $SPORT $SEASON ${SPORT}_lines_${SEASON}.parquet
+          gh release upload lines-archive ${SPORT}_lines_${SEASON}.parquet -R "$GITHUB_REPOSITORY" --clobber
