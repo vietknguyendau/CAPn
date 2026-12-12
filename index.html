@@ -23,6 +23,7 @@
   --zone: #1F8A5B;
   --zone-wash: #DDF1E6;
   --warn: #A86A00;
+  --stop: #B3261E;   /* Green Zone 2.0: Red */
   --gold: #A87A00;   /* logo wordmark, darkened for light backgrounds */
   --cyan: #0A86AD;
   --s1: #2a78d6;  /* chart series: spreads */
@@ -37,7 +38,7 @@
   :root {
     color-scheme: dark;
     --bg: #121A24; --surface: #18222F; --ink: #E6ECF2; --steel: #8C9AAB;
-    --rule: #2A3646; --track: #253141; --zone: #3DBE84; --zone-wash: #17372A; --warn: #E0A93A;
+    --rule: #2A3646; --track: #253141; --zone: #3DBE84; --zone-wash: #17372A; --warn: #E0A93A; --stop: #F2867C;
     --s1: #3987e5; --s2: #d95926;
     --gold: #F5C518; --cyan: #2BD2F5;
   }
@@ -91,6 +92,20 @@ h2 { font: 600 1.35rem/1.2 var(--display); margin: 36px 0 4px; color: var(--stee
 .game.hot { border-left-color: var(--zone); }
 .game.caution { border-left-color: var(--warn); }
 .game.news { border-left-color: var(--s1); }
+.gz { margin: 6px 0 8px; }
+.gz summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.gz summary::-webkit-details-marker { display: none; }
+.gz .mk { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--steel); }
+.pill { font: 700 .78rem/1 var(--body); letter-spacing: .05em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px;
+  border: 1px solid currentColor; }
+.pill.green { color: var(--zone); background: var(--zone-wash); }
+.pill.yellow { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.pill.red { color: var(--stop); }
+.pill.gray { color: var(--steel); }
+.gz .why { font-size: .8rem; color: var(--steel); text-decoration: underline; text-underline-offset: 2px; }
+.gz ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: .86rem; display: grid; gap: 6px; }
+.gz li b { font-weight: 600; }
+.gz li span { color: var(--steel); }
 .meter { margin: 6px 0 8px; }
 .meter summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .meter summary::-webkit-details-marker { display: none; }
@@ -217,9 +232,9 @@ td { white-space: nowrap; }
   <p class="status" id="status">Loading the board…</p>
 
   <div class="controls">
-    <fieldset id="zoneFilters">
-      <legend>Green Zone starts at</legend>
-      <label>Confidence
+    <fieldset id="histFilters">
+      <legend>Grade past picks by</legend>
+      <label>Old confidence score
         <select id="confMin">
           <option value="1">1+ any lean</option>
           <option value="2">2+ Fair</option>
@@ -265,11 +280,11 @@ let data = null;
 // Per-sport settings. "big" edges usually mean the market knows something the model doesn't.
 const SPORT = {
   nba: { name: "NBA", spread: "2.5", total: "4", bigSpread: 6, bigTotal: 9,
-    amber: "Green means the game reached your confidence setting: five checks (edge in a useful range, the line moving your way, unpriced injury news, a better number at some book, no key player questionable), each worth a point, minus points for warning signs. Tap Why on any game to see them. The model's number already subtracts players listed Out, and half of anyone Questionable. The points next to each name are what the model thinks he's worth. Amber means check the news before betting: a key player (worth 2.5+ points) is questionable or doubtful, or the model is 6+ points off the spread. Totals never light up: they haven't beaten closing lines in testing. Injuries come from ESPN.",
+    amber: "Green Zone 2.0 rates each spread and total. Green: a price at one of your books beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, our model agrees, the odds are fresh and no key player is questionable. Yellow: some value, but one of those checks fails (tap Why). Red: no side has positive value after the vig, which is most games. Gray: can't judge yet (stale odds, too few books, missing model or injury data). The settings were learned on past seasons and locked; our models have not beaten closing lines, so Green comes almost only from a book that is off the market. Injuries come from ESPN; the model's number subtracts players listed Out and half of anyone Questionable.",
     empty: "Lines usually post the day before tip-off.",
     noModel: "The NBA model updates itself on GitHub. Open your repo's Actions tab and run NBA model once to get started." },
   nfl: { name: "NFL", spread: "2", total: "3", bigSpread: 4, bigTotal: 6,
-    amber: "Green means the game reached your confidence setting: five checks, each worth a point, minus points for warning signs. Tap Why on any game to see them. Amber means check the news before betting: the starting QB is out, doubtful or questionable, two or more starters are out or doubtful, or the model is 4+ points off the spread. Totals never light up: they haven't beaten closing lines in testing. Only starters are listed (from recent snap counts). Injuries come from ESPN.",
+    amber: "Green Zone 2.0 rates each spread and total. Green: a price at one of your books beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, our model agrees, the odds are fresh and no key player (including the QB) is questionable. Yellow: some value, but one of those checks fails (tap Why). Red: no side has positive value after the vig, which is most games. Gray: can't judge yet. Spread values count NFL key numbers: games land on 3 and 7 far more often than other margins. Only starters are listed (from recent snap counts). Injuries come from ESPN.",
     empty: "NFL lines for next week usually post Sunday night.",
     noModel: "The NFL model updates itself on GitHub. Open your repo's Actions tab and run NFL model once to get started." },
   // Lines-only sports: market spreads, totals and the best price at each book. No model yet, so no leans,
@@ -285,6 +300,10 @@ const SPORT = {
 };
 let sport = "nba";
 let view = "board";
+// Green Zone 2.0 (lib/gz.js, shared with the server's ledger). Rated in the browser so "My sportsbooks" counts.
+let GZ = null;
+import("./lib/gz.js").then((m) => { GZ = m; if (view === "board") render(); })
+  .catch(() => { GZ = false; if (view === "board") render(); });
 let loadToken = 0;
 
 const store = {
@@ -297,7 +316,7 @@ function applySport() {
   const S = SPORT[sport];
   if (S.linesOnly && view === "history") view = "board";   // no model yet, so nothing to grade
   document.querySelector('[data-view="history"]').hidden = Boolean(S.linesOnly);
-  for (const id of ["zoneFilters", "barInfo", "h1Info"]) $(id).hidden = Boolean(S.linesOnly);
+  for (const id of ["barInfo", "h1Info"]) $(id).hidden = Boolean(S.linesOnly);
   $("title").textContent = view === "history" ? `${S.name} pick history` : `${S.name} line board`;
   document.title = `CapNTheLines · ${$("title").textContent}`;
   $("spreadMin").value = store.get(sk("spreadMin"), S.spread);
@@ -311,8 +330,9 @@ function applySport() {
   for (const id of ["status", "capture", "capHint", "note", "board", "boardFooter"]) $(id).hidden = hist;
   $("booksel").hidden = hist || !allBooks().length;
   $("history").hidden = !hist;
-  // Edge numbers only matter for the replay records; the board's Green Zone runs on confidence.
+  // These filters only grade past picks; the board's Green Zone 2.0 has locked, learned thresholds.
   document.querySelectorAll(".edgeOnly").forEach((x) => { x.hidden = !hist; });
+  $("histFilters").hidden = !hist;
 }
 function setHash() {
   try { history.replaceState(null, "", `#${sport}${view === "history" ? "/history" : ""}`); } catch {}
@@ -435,8 +455,7 @@ function gameHTML(g) {
     totalRow = `<span class="num">${line(g.total)}${openT}</span>${bestCell("over")}${bestCell("under")}`;
   } else if (!started && p && g.spread_home != null) {
     const e = p.margin + g.spread_home; // > 0 leans home
-    const inZ = Boolean(c && c.score >= confMin);   // Green Zone = confidence at or above your setting
-    hot ||= inZ;
+    const inZ = false;   // the model's lean is shown for reference; Green Zone 2.0 is the row above
     const side = e > 0 ? g.home_abbr : g.away_abbr;
     const none = Math.abs(e) < 0.05;
     spreadRow = `<span class="num">${spreadText(g, g.spread_home)}${openS}</span>
@@ -458,7 +477,7 @@ function gameHTML(g) {
     totalRow = `<span class="num">${line(g.total)}${openT}</span>
       <span class="num">${fmt(p.total)}<span class="small">Model</span></span>
       ${none ? `<span class="num muted">No lean<span class="small">Model matches market</span></span>`
-        : `<span class="num muted">${e > 0 ? "Over" : "Under"} by ${fmt(Math.abs(e))}<span class="small">Reference only</span></span>`}
+        : `<span class="num muted">${e > 0 ? "Over" : "Under"} by ${fmt(Math.abs(e))}<span class="small">Lean</span></span>`}
       ${track(g.total, p.total, 12, false, false)}
       ${none ? "" : bestTotalHTML(g, p, e > 0 ? "over" : "under")}`;
   } else {
@@ -481,15 +500,16 @@ function gameHTML(g) {
   }).join("") + (p && !started && (Math.abs(p.inj_margin || 0) >= 0.1 || Math.abs(p.inj_total || 0) >= 0.1) ? injAdjText(g, p) : "");
 
   const unpriced = !started && (g.news || []).some((n) => n.unpriced);
-  const cls = caution && hot ? " caution" : hot ? " hot" : unpriced ? " news" : "";
+  const gz = started ? null : gzRate(g);
+  const any = (k) => gz && (gz.spread.cls === k || gz.total.cls === k);
+  const cls = any("green") ? " hot" : any("yellow") ? " caution" : unpriced ? " news" : "";
   return `<article class="game${cls}">
     <div class="head">
       <div class="teams">${esc(g.away_abbr)}<span class="at">at</span>${esc(g.home_abbr)}</div>
       <div class="time">${timeLabel(g.commence_time)}</div>
     </div>
     <div class="sub">${esc(sub)}</div>
-    ${started ? "" : meterHTML(c, confMin, caution)}
-    ${caution && hot ? `<span class="flag">Check news: ${reasons.join(", ")}</span>` : ""}
+    ${gz ? gzHTML(gz) : ""}
     ${started ? "" : newsHTML(g)}
     ${injHTML}
     <div class="line"><span class="kind">${SPORT[sport].spreadLabel || "Spread"}</span>${spreadRow}</div>
@@ -536,8 +556,39 @@ function bestLine(g, side, all = g.books) {
   return best;
 }
 
+// ---------- Green Zone 2.0 ----------
+// Green: a price beats the market's own probability by the locked minimum, still positive on cautious
+// assumptions, the model agrees, data fresh and lineups settled. Yellow: some value but one of those fails.
+// Red: no side has positive value after the vig. Gray: can't judge (stale odds, thin market, missing data).
+const GZ_NAME = { green: "Green", yellow: "Yellow", red: "Red", gray: "Gray" };
+function gzRate(g) {
+  if (!GZ || SPORT[sport].linesOnly) return null;
+  const inj = g.injuries || { home: [], away: [] };
+  const uncertain = [...inj.home, ...inj.away]
+    .filter((x) => x.key && !x.longTerm && (x.level === "questionable" || x.level === "doubtful")).map((x) => x.name);
+  const ctx = {
+    oddsAgeMin: data.captured_at ? (Date.now() - Date.parse(data.captured_at)) / 60000 : null,
+    injuriesOk: !data.injuries_error, uncertain, books: myBooks(),
+  };
+  return { spread: GZ.classify(sport, "spread", g, g.pred, ctx), total: GZ.classify(sport, "total", g, g.pred, ctx) };
+}
+function gzLine(name, r) {
+  const what = r.cls === "gray" || r.cls === "red" ? "" :
+    ` <b>${esc(r.label)} ${r.label === "Over" || r.label === "Under" ? line(r.line) : signed(r.line)}</b> ${price(r.price)}`;
+  return `<span class="mk">${name} <span class="pill ${r.cls}">${GZ_NAME[r.cls]}</span>${what}</span>`;
+}
+function gzHTML(gz) {
+  const item = (name, r) => `<li><b>${name}: ${GZ_NAME[r.cls]}.</b> ${r.reasons.map(esc).join(" ")}</li>`;
+  return `<details class="gz">
+    <summary aria-label="Green Zone: spread ${GZ_NAME[gz.spread.cls]}, total ${GZ_NAME[gz.total.cls]}">
+      ${gzLine("Spread", gz.spread)}${gzLine("Total", gz.total)}<span class="why">Why</span>
+    </summary>
+    <ul>${item("Spread", gz.spread)}${item("Total", gz.total)}</ul>
+  </details>`;
+}
+
 // Schedule spots worth knowing (travel, time zones, altitude, road trips).
-// ---------- Confidence meter ----------
+// ---------- Confidence meter (old; kept for grading past picks) ----------
 function meterHTML(c, confMin, caution) {
   if (!c) return "";
   const go = c.score >= confMin;
