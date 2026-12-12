@@ -94,3 +94,13 @@ test("a capture saves line snapshots and appends one ledger entry per upcoming g
   await L.captureOdds(L.SPORTS.nba, model, { teams: {} });
   assert.equal(store.lists[`ledger:${month}`].length, 2);
 });
+
+test("NCAAF and NHL are lines-only: school names kept, NHL abbreviated, no injuries or model", async () => {
+  assert.equal(L.abbr("Army Black Knights", L.SPORTS.ncaaf), "Army Black Knights");
+  assert.equal(L.abbr("Montréal Canadiens", L.SPORTS.nhl), "MTL");
+  assert.equal(L.abbr("Utah Mammoth", L.SPORTS.nhl), "UTA");
+  assert.deepEqual((await L.getInjuries(L.SPORTS.nhl)).teams, {});
+  assert.equal(L.predict(L.SPORTS.ncaaf, { teams: {} }, {}), null);
+  assert.deepEqual(L.teamInjuries(L.SPORTS.nhl, { teams: {} }, null, "BOS"), []);
+  assert.equal(L.sportFrom({ query: { sport: "NHL" } }).odds, "icehockey_nhl");
+});

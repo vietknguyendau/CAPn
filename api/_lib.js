@@ -80,9 +80,26 @@ const NFL_TEAMS = {
 };
 
 // The NBA keeps its original storage keys so existing line history carries over.
+const NHL_TEAMS = {
+  "Anaheim Ducks": "ANA", "Boston Bruins": "BOS", "Buffalo Sabres": "BUF", "Calgary Flames": "CGY",
+  "Carolina Hurricanes": "CAR", "Chicago Blackhawks": "CHI", "Colorado Avalanche": "COL", "Columbus Blue Jackets": "CBJ",
+  "Dallas Stars": "DAL", "Detroit Red Wings": "DET", "Edmonton Oilers": "EDM", "Florida Panthers": "FLA",
+  "Los Angeles Kings": "LAK", "Minnesota Wild": "MIN", "Montréal Canadiens": "MTL", "Montreal Canadiens": "MTL",
+  "Nashville Predators": "NSH", "New Jersey Devils": "NJD", "New York Islanders": "NYI", "New York Rangers": "NYR",
+  "Ottawa Senators": "OTT", "Philadelphia Flyers": "PHI", "Pittsburgh Penguins": "PIT", "San Jose Sharks": "SJS",
+  "Seattle Kraken": "SEA", "St Louis Blues": "STL", "St. Louis Blues": "STL", "Tampa Bay Lightning": "TBL",
+  "Toronto Maple Leafs": "TOR", "Utah Mammoth": "UTA", "Utah Hockey Club": "UTA", "Vancouver Canucks": "VAN",
+  "Vegas Golden Knights": "VGK", "Washington Capitals": "WSH", "Winnipeg Jets": "WPG",
+};
+
+// linesOnly: market lines, best prices and line history only (no model, injuries or Green Zone yet).
+// fullNames: show school names; college has too many teams for clean abbreviations.
 export const SPORTS = {
   nba: { id: "nba", odds: "basketball_nba", espn: "basketball/nba", teams: NBA_TEAMS, prefix: "", staleMin: 30 },
   nfl: { id: "nfl", odds: "americanfootball_nfl", espn: "football/nfl", teams: NFL_TEAMS, prefix: "nfl:", staleMin: 120 },
+  ncaaf: { id: "ncaaf", odds: "americanfootball_ncaaf", espn: null, teams: {}, prefix: "ncaaf:", staleMin: 180,
+           linesOnly: true, fullNames: true },
+  nhl: { id: "nhl", odds: "icehockey_nhl", espn: null, teams: NHL_TEAMS, prefix: "nhl:", staleMin: 60, linesOnly: true },
 };
 
 export function sportFrom(req) {
@@ -93,6 +110,7 @@ export function sportFrom(req) {
 export const k = (sport, name) => `${sport.prefix}${name}`;
 
 export function abbr(name, sport = SPORTS.nba) {
+  if (sport.fullNames) return name;
   const T = sport.teams;
   if (T[name]) return T[name];
   const last = name.split(" ").pop();
@@ -335,6 +353,7 @@ function daysBetween(a, b) {
 }
 
 export function predict(sport, model, g, injuries = null) {
+  if (sport.linesOnly) return null;
   return sport.id === "nfl" ? predictNFL(model, g) : predictNBA(model, g, injuries);
 }
 
@@ -441,6 +460,7 @@ function level(inj) {
 }
 
 export async function getInjuries(sport) {
+  if (sport.linesOnly) return { t: null, teams: {} };      // no injury tracking for lines-only sports yet
   let cached = null;
   try { cached = await getJSON(k(sport, "injuries:latest")); } catch {}
   if (cached && Date.now() - Date.parse(cached.t) < 20 * 60000) return cached;
@@ -527,6 +547,7 @@ export function newsAlerts(sport, model, g, changes, snaps) {
 
 // Injuries for one team, with minutes from the model so we know who matters.
 export function teamInjuries(sport, inj, model, team) {
+  if (sport.linesOnly) return [];
   return sport.id === "nfl" ? nflInjuries(inj, model, team) : nbaInjuries(inj, model, team);
 }
 

@@ -205,6 +205,8 @@ td { white-space: nowrap; }
     <div class="tabs" role="group" aria-label="Sport">
       <button type="button" data-sport="nba" aria-pressed="true">NBA</button>
       <button type="button" data-sport="nfl" aria-pressed="false">NFL</button>
+      <button type="button" data-sport="ncaaf" aria-pressed="false">NCAAF</button>
+      <button type="button" data-sport="nhl" aria-pressed="false">NHL</button>
     </div>
     <div class="tabs" role="group" aria-label="View">
       <button type="button" data-view="board" aria-pressed="true">Board</button>
@@ -215,7 +217,7 @@ td { white-space: nowrap; }
   <p class="status" id="status">Loading the board…</p>
 
   <div class="controls">
-    <fieldset>
+    <fieldset id="zoneFilters">
       <legend>Green Zone starts at</legend>
       <label>Confidence
         <select id="confMin">
@@ -248,9 +250,9 @@ td { white-space: nowrap; }
   <section id="history" hidden aria-live="polite"></section>
 
   <footer id="boardFooter">
-    <p>Lines are the median across US books. The bar shows the gap between the market (tick) and the model (dot).</p>
+    <p>Lines are the median across US books.<span id="barInfo"> The bar shows the gap between the market (tick) and the model (dot).</span></p>
     <p id="amberInfo"></p>
-    <p>1H is the first half. The fair 1H line is the full-game consensus split the way past seasons' first halves played out; in testing that beat our own models and team "fast start" trends. Tap Get 1H lines to see books' first-half numbers (2 requests per game, free if none are posted yet). "Off fair line" marks a book a point or more better than fair. First halves are reference only: there are no past 1H odds to prove an edge, so every capture is saved to test later.</p>
+    <p id="h1Info">1H is the first half. The fair 1H line is the full-game consensus split the way past seasons' first halves played out; in testing that beat our own models and team "fast start" trends. Tap Get 1H lines to see books' first-half numbers (2 requests per game, free if none are posted yet). "Off fair line" marks a book a point or more better than fair. First halves are reference only: there are no past 1H odds to prove an edge, so every capture is saved to test later.</p>
     <p id="injInfo"></p>
     <p id="modelInfo"></p>
     <p><a id="exportLink" href="/api/export">Download line history (CSV)</a></p>
@@ -270,6 +272,16 @@ const SPORT = {
     amber: "Green means the game reached your confidence setting: five checks, each worth a point, minus points for warning signs. Tap Why on any game to see them. Amber means check the news before betting: the starting QB is out, doubtful or questionable, two or more starters are out or doubtful, or the model is 4+ points off the spread. Totals never light up: they haven't beaten closing lines in testing. Only starters are listed (from recent snap counts). Injuries come from ESPN.",
     empty: "NFL lines for next week usually post Sunday night.",
     noModel: "The NFL model updates itself on GitHub. Open your repo's Actions tab and run NFL model once to get started." },
+  // Lines-only sports: market spreads, totals and the best price at each book. No model yet, so no leans,
+  // Green Zone or pick history; odds are captured only when you tap the button (2 requests a tap).
+  ncaaf: { name: "NCAAF", spread: "3", total: "4", bigSpread: 7, bigTotal: 7, linesOnly: true,
+    amber: "College football is lines only for now: the market spread and total (median across US books), how they've moved since the first capture, and the best number at each of your books. There's no model, injury tracking or Green Zone for college yet. Odds are captured only when you tap Capture odds now (2 requests each time).",
+    empty: "Bowl and playoff lines usually post days ahead.",
+    noModel: "College football is lines only for now." },
+  nhl: { name: "NHL", spread: "1.5", total: "0.5", bigSpread: 1.5, bigTotal: 1, linesOnly: true, spreadLabel: "Puck line",
+    amber: "NHL is lines only for now: the puck line (almost always 1.5 goals, so compare the prices), the total, how they've moved since the first capture, and the best price at each of your books. There's no model, injury tracking or Green Zone for hockey yet. Odds are captured only when you tap Capture odds now (2 requests each time).",
+    empty: "NHL lines usually post the morning of the game.",
+    noModel: "NHL is lines only for now." },
 };
 let sport = "nba";
 let view = "board";
@@ -283,6 +295,9 @@ const store = {
 const sk = (id) => (sport === "nba" ? id : `${sport}:${id}`);
 function applySport() {
   const S = SPORT[sport];
+  if (S.linesOnly && view === "history") view = "board";   // no model yet, so nothing to grade
+  document.querySelector('[data-view="history"]').hidden = Boolean(S.linesOnly);
+  for (const id of ["zoneFilters", "barInfo", "h1Info"]) $(id).hidden = Boolean(S.linesOnly);
   $("title").textContent = view === "history" ? `${S.name} pick history` : `${S.name} line board`;
   document.title = `CapNTheLines · ${$("title").textContent}`;
   $("spreadMin").value = store.get(sk("spreadMin"), S.spread);
@@ -384,6 +399,8 @@ function gameHTML(g) {
 
   if (started) {
     sub = "In progress. Live lines are hidden.";
+  } else if (S.linesOnly) {
+    sub = "";
   } else if (p) {
     const notes = [];
     if (sport === "nba") notes.push(...travelNotes(g, p));
@@ -405,7 +422,18 @@ function gameHTML(g) {
     sub = "No model numbers for this matchup yet.";
   }
 
-  if (!started && p && g.spread_home != null) {
+  // Lines-only sports: market (with movement) and the best number at your books for each side.
+  const bestCell = (side) => {
+    const b = bestLine(g, side);
+    const who = { home: g.home_abbr, away: g.away_abbr, over: "Over", under: "Under" }[side];
+    if (!b) return `<span class="num muted">–<span class="small">No price for ${esc(who)}</span></span>`;
+    const pt = side === "over" || side === "under" ? line(b.pt) : signed(b.pt);
+    return `<span class="num">${pt} ${price(b.pr)}<span class="small">Best ${esc(who)} · ${esc(b.book)}</span></span>`;
+  };
+  if (!started && S.linesOnly) {
+    spreadRow = `<span class="num">${spreadText(g, g.spread_home)}${openS}</span>${bestCell("away")}${bestCell("home")}`;
+    totalRow = `<span class="num">${line(g.total)}${openT}</span>${bestCell("over")}${bestCell("under")}`;
+  } else if (!started && p && g.spread_home != null) {
     const e = p.margin + g.spread_home; // > 0 leans home
     const inZ = Boolean(c && c.score >= confMin);   // Green Zone = confidence at or above your setting
     hot ||= inZ;
@@ -421,7 +449,9 @@ function gameHTML(g) {
     spreadRow = `<span class="num">${spreadText(g, g.spread_home)}${openS}</span><span class="muted">–</span><span class="muted">–</span>`;
   }
 
-  if (!started && p && g.total != null) {
+  if (!started && S.linesOnly) {
+    // rows already built above
+  } else if (!started && p && g.total != null) {
     // Totals never light up: they lost to closing lines in testing, so they're shown for reference only.
     const e = p.total - g.total;
     const none = Math.abs(e) < 0.05;
@@ -462,7 +492,7 @@ function gameHTML(g) {
     ${caution && hot ? `<span class="flag">Check news: ${reasons.join(", ")}</span>` : ""}
     ${started ? "" : newsHTML(g)}
     ${injHTML}
-    <div class="line"><span class="kind">Spread</span>${spreadRow}</div>
+    <div class="line"><span class="kind">${SPORT[sport].spreadLabel || "Spread"}</span>${spreadRow}</div>
     <div class="line"><span class="kind">Total</span>${totalRow}</div>
     ${started ? "" : h1HTML(g)}
   </article>`;
@@ -690,7 +720,9 @@ function render() {
     if (d !== day) { html += `<h2>${d}</h2>`; day = d; }
     html += gameHTML(g);
   }
-  if (!data.model) {
+  if (SPORT[sport].linesOnly) {
+    html = `<p class="note">${SPORT[sport].noModel} Market lines, movement and the best price at your books are below; no model leans yet.</p>` + html;
+  } else if (!data.model) {
     html = `<div class="empty"><p><strong>No model uploaded yet.</strong></p><p>${SPORT[sport].noModel} Market lines are below.</p></div>` + html;
   }
   const newsGames = games.filter((g) => Date.parse(g.commence_time) > Date.now() && (g.news || []).some((n) => n.unpriced)).length;
