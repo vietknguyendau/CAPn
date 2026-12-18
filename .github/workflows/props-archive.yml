@@ -1,0 +1,53 @@
+name: Props archive (free ESPN lines)
+
+# Free player-prop lines (open and closing price and number) from ESPN's odds API, one book.
+# Daily: refreshes the last 5 days of NBA and NFL games (closing lines for finished games, opening
+# lines for the next two days) and updates the current season's file on the "props-archive" release.
+# Manual run with mode=full re-pulls whole seasons. Data only; nothing on the site changes.
+on:
+  schedule:
+    - cron: "37 14 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily (last 5 days) or full (whole current season)"
+        default: daily
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [nba, nfl]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas pyarrow requests
+      - name: Pull lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event.inputs.mode || 'daily' }}
+        run: |
+          Y=$(date -u +%Y); M=$(date -u +%-m)
+          if [ "${{ matrix.sport }}" = nba ]; then S=$([ $M -ge 8 ] && echo $((Y+1)) || echo $Y); else S=$([ $M -ge 8 ] && echo $Y || echo $((Y-1))); fi
+          F=${{ matrix.sport }}_props_$S.parquet
+          mkdir -p model/props/data
+          if [ "$MODE" = full ]; then
+            python model/props/espn_props.py ${{ matrix.sport }} $S
+          else
+            gh release download props-archive -p "$F" -D model/props/data 2>/dev/null || echo "no existing $F"
+            python model/props/espn_props.py ${{ matrix.sport }} $S --since $(date -u -d '5 days ago' +%F)
+          fi
+          echo "FILE=model/props/data/$F" >> $GITHUB_ENV
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view props-archive >/dev/null 2>&1 || gh release create props-archive --title "Props archive" --notes "Player-prop lines from ESPN's free odds API (one book). Data only." --latest=false
+          if [ -f "$FILE" ]; then gh release upload props-archive "$FILE" --clobber; else echo "no lines today"; fi
