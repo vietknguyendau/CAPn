@@ -399,6 +399,14 @@ def grade(entries):
     return grades
 
 
+def report_covers(report_at, tip):
+    """Log a lean only once that game day's official injury report exists (a night-before run shows
+    leans on the page but doesn't log them: who sits isn't known yet)."""
+    if not report_at:
+        return False
+    return report_at[:10] == pd.Timestamp(tip).tz_convert(ET).strftime("%Y-%m-%d")
+
+
 def post(path, payload):
     r = requests.post(f"{BOARD_URL}{path}", json=payload, headers=headers(), timeout=90)
     print("POST", path, r.status_code, r.text[:300])
@@ -427,7 +435,7 @@ def main():
                                 "line", "side", "p_book", "p_model", "p_blend", "ev")} |
              {"price": r["price_over"] if r["side"] == "over" else r["price_under"], "proj_mean": r["proj"]["mean"],
               "logged_at": payload["generated_at"], "version": payload["version"], "validated": r["validated"]}
-             for r in payload["rows"] if r["label"] == "lean"]
+             for r in payload["rows"] if r["label"] == "lean" and report_covers(report_at, r["tip"])]
     print(f"{len(payload['rows'])} lines projected, {len(leans)} leans (not validated)")
     if not (BOARD_URL and SECRET):
         json.dump(payload, open("props_live.json", "w"), indent=1)
