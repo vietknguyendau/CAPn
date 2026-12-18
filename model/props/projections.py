@@ -284,9 +284,10 @@ def main():
     report["notes"].append("MAE on player-games with a book line for that stat. book_line_reference = the line itself used as a "
                            "forecast (reference only; market tests are Phase 4). preview_brier_* compare over/under odds at the "
                            "book's line: model simulation vs the book's no-vig price; also Phase 4 territory.")
-    path = os.path.join(os.path.dirname(HERE), "backtest", "reports", "nba_projections.json")
-    with open(path, "w") as f:
-        json.dump(report, f, indent=2)
+    if not mm.QUICK:
+        path = os.path.join(os.path.dirname(HERE), "backtest", "reports", "nba_projections.json")
+        with open(path, "w") as f:
+            json.dump(report, f, indent=2)
     print(json.dumps(report, indent=1))
     if DATA_DIR:
         keep = ["game_id", "athlete_id", "season", "date", "MIN", "pred_min"] + [c for c in t.columns if c.startswith(("proj_", "rate_"))] + list(STATS) + ["PRA"]

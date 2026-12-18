@@ -1,0 +1,756 @@
+{
+  "rules": "Phase 4: do NBA prop projections beat the closing line? (research; paper only)\n\nRules, fixed before looking at results (Dec 17):\n  * Lines: the book's main line per player, game and stat (closest to even money) from the free\n    ESPN archive. Only books whose rows list the over first (Caesars 2023-24, DraftKings since\n    Oct 2025); ESPN BET rows have no side order and are excluded.\n  * Model odds: the Phase 3 simulation at the closing line (pushes removed), noise settings\n    fitted on earlier seasons only.\n  * Blend: logit(p) = logit(p_book) + a + w * (logit(p_model) - logit(p_book)), with a and w per stat\n    fitted (log loss) on earlier market seasons only. 2023-24 is the first market season: it only\n    trains (its numbers are shown as in-sample). Held out: Oct-Nov 2025 and 2026-27 (DraftKings).\n  * Paper bet: at the CLOSING price, the side with the higher expected value, when that value is\n    at least 2% (the Green Zone bar). Flat 1 unit. Pushes refund; a player who doesn't play voids.\n  * Gate: a stat qualifies only if its held-out 90% range for ROI (bootstrap by game) stays above 0.\nAlso reported: calibration, log loss vs the book, max drawdown, sample size, always-under, and\nwhether the model leaned the way the line later moved (open -> close; caveat: the model uses\ninjury reports up to an hour before tip, which may postdate the open).",
+  "per_stat": {
+    "points": {
+      "2023-24 (in-sample, trains later seasons)": {
+        "lines": 14200,
+        "blend": {
+          "shift_a": -0.06,
+          "model_weight_w": 0.1
+        },
+        "book": {
+          "brier": 0.2491,
+          "log_loss": 0.6914
+        },
+        "model_alone": {
+          "brier": 0.2587,
+          "log_loss": 0.7135
+        },
+        "blended": {
+          "brier": 0.2486,
+          "log_loss": 0.6904
+        },
+        "paper_bets_at_close": {
+          "bets": 223,
+          "win_rate": 0.507,
+          "roi": -0.0288,
+          "roi_90pct": [
+            -0.1322,
+            0.0744
+          ],
+          "units": -6.4,
+          "max_drawdown_units": 12.6,
+          "overs_share": 0.0,
+          "avg_edge": 0.047
+        },
+        "always_under_roi": -0.0393,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 4468,
+          "share": 0.585
+        }
+      },
+      "2025-26": {
+        "lines": 1513,
+        "blend": {
+          "shift_a": -0.06,
+          "model_weight_w": 0.1
+        },
+        "book": {
+          "brier": 0.2494,
+          "log_loss": 0.692
+        },
+        "model_alone": {
+          "brier": 0.2627,
+          "log_loss": 0.7217
+        },
+        "blended": {
+          "brier": 0.2487,
+          "log_loss": 0.6906
+        },
+        "paper_bets_at_close": {
+          "bets": 51,
+          "win_rate": 0.353,
+          "roi": -0.3282,
+          "roi_90pct": [
+            -0.5284,
+            -0.1121
+          ],
+          "units": -16.7,
+          "max_drawdown_units": 17.7,
+          "overs_share": 0.0,
+          "avg_edge": 0.035
+        },
+        "always_under_roi": 0.0127,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 463,
+          "share": 0.546
+        }
+      },
+      "2026-27": {
+        "lines": 5617,
+        "blend": {
+          "shift_a": -0.06,
+          "model_weight_w": 0.1
+        },
+        "book": {
+          "brier": 0.2493,
+          "log_loss": 0.6917
+        },
+        "model_alone": {
+          "brier": 0.2581,
+          "log_loss": 0.7109
+        },
+        "blended": {
+          "brier": 0.249,
+          "log_loss": 0.6911
+        },
+        "paper_bets_at_close": {
+          "bets": 116,
+          "win_rate": 0.552,
+          "roi": 0.0402,
+          "roi_90pct": [
+            -0.1139,
+            0.1905
+          ],
+          "units": 4.7,
+          "max_drawdown_units": 7.5,
+          "overs_share": 0.0,
+          "avg_edge": 0.037
+        },
+        "always_under_roi": -0.0294,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 1725,
+          "share": 0.549
+        }
+      }
+    },
+    "rebounds": {
+      "2023-24 (in-sample, trains later seasons)": {
+        "lines": 14930,
+        "blend": {
+          "shift_a": -0.08,
+          "model_weight_w": 0.25
+        },
+        "book": {
+          "brier": 0.2469,
+          "log_loss": 0.687
+        },
+        "model_alone": {
+          "brier": 0.2503,
+          "log_loss": 0.6956
+        },
+        "blended": {
+          "brier": 0.2454,
+          "log_loss": 0.684
+        },
+        "paper_bets_at_close": {
+          "bets": 2915,
+          "win_rate": 0.543,
+          "roi": 0.0262,
+          "roi_90pct": [
+            -0.0006,
+            0.0553
+          ],
+          "units": 76.5,
+          "max_drawdown_units": 37.9,
+          "overs_share": 0.01,
+          "avg_edge": 0.057
+        },
+        "always_under_roi": -0.0183,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 6341,
+          "share": 0.59
+        }
+      },
+      "2025-26": {
+        "lines": 1392,
+        "blend": {
+          "shift_a": -0.08,
+          "model_weight_w": 0.25
+        },
+        "book": {
+          "brier": 0.2483,
+          "log_loss": 0.6898
+        },
+        "model_alone": {
+          "brier": 0.2525,
+          "log_loss": 0.6992
+        },
+        "blended": {
+          "brier": 0.2484,
+          "log_loss": 0.69
+        },
+        "paper_bets_at_close": {
+          "bets": 227,
+          "win_rate": 0.524,
+          "roi": 0.0137,
+          "roi_90pct": [
+            -0.1036,
+            0.1297
+          ],
+          "units": 3.1,
+          "max_drawdown_units": 15.8,
+          "overs_share": 0.02,
+          "avg_edge": 0.055
+        },
+        "always_under_roi": -0.0653,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 749,
+          "share": 0.63
+        }
+      },
+      "2026-27": {
+        "lines": 5239,
+        "blend": {
+          "shift_a": -0.06,
+          "model_weight_w": 0.25
+        },
+        "book": {
+          "brier": 0.2463,
+          "log_loss": 0.6857
+        },
+        "model_alone": {
+          "brier": 0.2507,
+          "log_loss": 0.6958
+        },
+        "blended": {
+          "brier": 0.2462,
+          "log_loss": 0.6856
+        },
+        "paper_bets_at_close": {
+          "bets": 539,
+          "win_rate": 0.501,
+          "roi": -0.0484,
+          "roi_90pct": [
+            -0.1165,
+            0.0201
+          ],
+          "units": -26.1,
+          "max_drawdown_units": 31.0,
+          "overs_share": 0.02,
+          "avg_edge": 0.054
+        },
+        "always_under_roi": -0.0486,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 2858,
+          "share": 0.647
+        }
+      }
+    },
+    "assists": {
+      "2023-24 (in-sample, trains later seasons)": {
+        "lines": 12614,
+        "blend": {
+          "shift_a": 0.02,
+          "model_weight_w": 0.2
+        },
+        "book": {
+          "brier": 0.2453,
+          "log_loss": 0.6838
+        },
+        "model_alone": {
+          "brier": 0.2515,
+          "log_loss": 0.6985
+        },
+        "blended": {
+          "brier": 0.2448,
+          "log_loss": 0.6827
+        },
+        "paper_bets_at_close": {
+          "bets": 460,
+          "win_rate": 0.515,
+          "roi": -0.0045,
+          "roi_90pct": [
+            -0.0811,
+            0.0707
+          ],
+          "units": -2.1,
+          "max_drawdown_units": 19.6,
+          "overs_share": 0.18,
+          "avg_edge": 0.056
+        },
+        "always_under_roi": -0.0746,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 6008,
+          "share": 0.634
+        }
+      },
+      "2025-26": {
+        "lines": 1205,
+        "blend": {
+          "shift_a": 0.02,
+          "model_weight_w": 0.2
+        },
+        "book": {
+          "brier": 0.2439,
+          "log_loss": 0.6809
+        },
+        "model_alone": {
+          "brier": 0.2446,
+          "log_loss": 0.6824
+        },
+        "blended": {
+          "brier": 0.2432,
+          "log_loss": 0.6795
+        },
+        "paper_bets_at_close": {
+          "bets": 30,
+          "win_rate": 0.567,
+          "roi": 0.0953,
+          "roi_90pct": [
+            -0.2284,
+            0.3923
+          ],
+          "units": 2.9,
+          "max_drawdown_units": 4.0,
+          "overs_share": 0.27,
+          "avg_edge": 0.046
+        },
+        "always_under_roi": 0.0196,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 720,
+          "share": 0.667
+        }
+      },
+      "2026-27": {
+        "lines": 4197,
+        "blend": {
+          "shift_a": 0.02,
+          "model_weight_w": 0.2
+        },
+        "book": {
+          "brier": 0.2452,
+          "log_loss": 0.6834
+        },
+        "model_alone": {
+          "brier": 0.25,
+          "log_loss": 0.6943
+        },
+        "blended": {
+          "brier": 0.2449,
+          "log_loss": 0.6829
+        },
+        "paper_bets_at_close": {
+          "bets": 127,
+          "win_rate": 0.496,
+          "roi": -0.0316,
+          "roi_90pct": [
+            -0.181,
+            0.1017
+          ],
+          "units": -4.0,
+          "max_drawdown_units": 18.6,
+          "overs_share": 0.35,
+          "avg_edge": 0.044
+        },
+        "always_under_roi": -0.0611,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 2355,
+          "share": 0.648
+        }
+      }
+    },
+    "threes": {
+      "2023-24 (in-sample, trains later seasons)": {
+        "lines": 15700,
+        "blend": {
+          "shift_a": -0.04,
+          "model_weight_w": 0.3
+        },
+        "book": {
+          "brier": 0.2394,
+          "log_loss": 0.6715
+        },
+        "model_alone": {
+          "brier": 0.2415,
+          "log_loss": 0.6763
+        },
+        "blended": {
+          "brier": 0.2384,
+          "log_loss": 0.6695
+        },
+        "paper_bets_at_close": {
+          "bets": 1605,
+          "win_rate": 0.533,
+          "roi": 0.0411,
+          "roi_90pct": [
+            -0.0034,
+            0.083
+          ],
+          "units": 66.0,
+          "max_drawdown_units": 25.5,
+          "overs_share": 0.05,
+          "avg_edge": 0.054
+        },
+        "always_under_roi": -0.0433,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 5777,
+          "share": 0.595
+        }
+      },
+      "2025-26": {
+        "lines": 1206,
+        "blend": {
+          "shift_a": -0.04,
+          "model_weight_w": 0.3
+        },
+        "book": {
+          "brier": 0.2377,
+          "log_loss": 0.6663
+        },
+        "model_alone": {
+          "brier": 0.2416,
+          "log_loss": 0.6747
+        },
+        "blended": {
+          "brier": 0.2376,
+          "log_loss": 0.666
+        },
+        "paper_bets_at_close": {
+          "bets": 115,
+          "win_rate": 0.496,
+          "roi": 0.0745,
+          "roi_90pct": [
+            -0.146,
+            0.33
+          ],
+          "units": 8.6,
+          "max_drawdown_units": 12.0,
+          "overs_share": 0.04,
+          "avg_edge": 0.06
+        },
+        "always_under_roi": -0.0261,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 759,
+          "share": 0.657
+        }
+      },
+      "2026-27": {
+        "lines": 4543,
+        "blend": {
+          "shift_a": -0.04,
+          "model_weight_w": 0.3
+        },
+        "book": {
+          "brier": 0.2434,
+          "log_loss": 0.6799
+        },
+        "model_alone": {
+          "brier": 0.246,
+          "log_loss": 0.6859
+        },
+        "blended": {
+          "brier": 0.2435,
+          "log_loss": 0.68
+        },
+        "paper_bets_at_close": {
+          "bets": 332,
+          "win_rate": 0.527,
+          "roi": 0.0315,
+          "roi_90pct": [
+            -0.0554,
+            0.1221
+          ],
+          "units": 10.5,
+          "max_drawdown_units": 22.2,
+          "overs_share": 0.05,
+          "avg_edge": 0.05
+        },
+        "always_under_roi": -0.0642,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 2793,
+          "share": 0.645
+        }
+      }
+    },
+    "PRA": {
+      "2026-27": {
+        "lines": 4456,
+        "blend": {
+          "shift_a": -0.18,
+          "model_weight_w": 0.0
+        },
+        "book": {
+          "brier": 0.2496,
+          "log_loss": 0.6923
+        },
+        "model_alone": {
+          "brier": 0.2587,
+          "log_loss": 0.7128
+        },
+        "blended": {
+          "brier": 0.2498,
+          "log_loss": 0.6927
+        },
+        "paper_bets_at_close": {
+          "bets": 2232,
+          "win_rate": 0.504,
+          "roi": -0.0343,
+          "roi_90pct": [
+            -0.0703,
+            -0.0006
+          ],
+          "units": -76.7,
+          "max_drawdown_units": 96.7,
+          "overs_share": 0.0,
+          "avg_edge": 0.022
+        },
+        "always_under_roi": -0.0256,
+        "model_lean_matched_line_move": {
+          "lines_that_moved": 1033,
+          "share": 0.558
+        }
+      }
+    }
+  },
+  "pooled_held_out": {
+    "points": {
+      "lines": 7130,
+      "book": {
+        "brier": 0.2493,
+        "log_loss": 0.6918
+      },
+      "blended": {
+        "brier": 0.2489,
+        "log_loss": 0.691
+      },
+      "paper_bets_at_close": {
+        "bets": 167,
+        "win_rate": 0.491,
+        "roi": -0.0723,
+        "roi_90pct": [
+          -0.197,
+          0.049
+        ],
+        "units": -12.1,
+        "max_drawdown_units": 19.0,
+        "overs_share": 0.0,
+        "avg_edge": 0.036,
+        "qualifies": false
+      },
+      "calibration_blended": {
+        "(0.42, 0.47]": {
+          "n": 2071,
+          "predicted": 0.457,
+          "actual": 0.452
+        },
+        "(0.47, 0.53]": {
+          "n": 4939,
+          "predicted": 0.493,
+          "actual": 0.489
+        },
+        "(0.53, 0.58]": {
+          "n": 103,
+          "predicted": 0.54,
+          "actual": 0.602
+        }
+      }
+    },
+    "rebounds": {
+      "lines": 6631,
+      "book": {
+        "brier": 0.2467,
+        "log_loss": 0.6865
+      },
+      "blended": {
+        "brier": 0.2467,
+        "log_loss": 0.6865
+      },
+      "paper_bets_at_close": {
+        "bets": 766,
+        "win_rate": 0.508,
+        "roi": -0.03,
+        "roi_90pct": [
+          -0.0864,
+          0.0295
+        ],
+        "units": -23.0,
+        "max_drawdown_units": 32.3,
+        "overs_share": 0.02,
+        "avg_edge": 0.054,
+        "qualifies": false
+      },
+      "calibration_blended": {
+        "(0.35, 0.42]": {
+          "n": 1121,
+          "predicted": 0.4,
+          "actual": 0.406
+        },
+        "(0.42, 0.47]": {
+          "n": 2200,
+          "predicted": 0.445,
+          "actual": 0.456
+        },
+        "(0.47, 0.53]": {
+          "n": 2230,
+          "predicted": 0.499,
+          "actual": 0.502
+        },
+        "(0.53, 0.58]": {
+          "n": 960,
+          "predicted": 0.55,
+          "actual": 0.603
+        },
+        "(0.58, 0.65]": {
+          "n": 86,
+          "predicted": 0.591,
+          "actual": 0.628
+        }
+      }
+    },
+    "assists": {
+      "lines": 5402,
+      "book": {
+        "brier": 0.2449,
+        "log_loss": 0.6829
+      },
+      "blended": {
+        "brier": 0.2445,
+        "log_loss": 0.6821
+      },
+      "paper_bets_at_close": {
+        "bets": 157,
+        "win_rate": 0.51,
+        "roi": -0.0074,
+        "roi_90pct": [
+          -0.1343,
+          0.1121
+        ],
+        "units": -1.2,
+        "max_drawdown_units": 19.3,
+        "overs_share": 0.33,
+        "avg_edge": 0.045,
+        "qualifies": false
+      },
+      "calibration_blended": {
+        "(0.35, 0.42]": {
+          "n": 682,
+          "predicted": 0.397,
+          "actual": 0.38
+        },
+        "(0.42, 0.47]": {
+          "n": 1347,
+          "predicted": 0.445,
+          "actual": 0.424
+        },
+        "(0.47, 0.53]": {
+          "n": 1514,
+          "predicted": 0.5,
+          "actual": 0.49
+        },
+        "(0.53, 0.58]": {
+          "n": 1218,
+          "predicted": 0.554,
+          "actual": 0.553
+        },
+        "(0.58, 0.65]": {
+          "n": 581,
+          "predicted": 0.601,
+          "actual": 0.578
+        }
+      }
+    },
+    "threes": {
+      "lines": 5749,
+      "book": {
+        "brier": 0.2422,
+        "log_loss": 0.677
+      },
+      "blended": {
+        "brier": 0.2422,
+        "log_loss": 0.677
+      },
+      "paper_bets_at_close": {
+        "bets": 447,
+        "win_rate": 0.519,
+        "roi": 0.0426,
+        "roi_90pct": [
+          -0.0472,
+          0.1342
+        ],
+        "units": 19.0,
+        "max_drawdown_units": 20.2,
+        "overs_share": 0.05,
+        "avg_edge": 0.052,
+        "qualifies": false
+      },
+      "calibration_blended": {
+        "(0.0, 0.35]": {
+          "n": 416,
+          "predicted": 0.295,
+          "actual": 0.337
+        },
+        "(0.35, 0.42]": {
+          "n": 1606,
+          "predicted": 0.388,
+          "actual": 0.403
+        },
+        "(0.42, 0.47]": {
+          "n": 1030,
+          "predicted": 0.444,
+          "actual": 0.467
+        },
+        "(0.47, 0.53]": {
+          "n": 1077,
+          "predicted": 0.499,
+          "actual": 0.498
+        },
+        "(0.53, 0.58]": {
+          "n": 855,
+          "predicted": 0.554,
+          "actual": 0.56
+        },
+        "(0.58, 0.65]": {
+          "n": 681,
+          "predicted": 0.609,
+          "actual": 0.618
+        },
+        "(0.65, 1.0]": {
+          "n": 84,
+          "predicted": 0.661,
+          "actual": 0.631
+        }
+      }
+    },
+    "PRA": {
+      "lines": 4456,
+      "book": {
+        "brier": 0.2496,
+        "log_loss": 0.6923
+      },
+      "blended": {
+        "brier": 0.2498,
+        "log_loss": 0.6927
+      },
+      "paper_bets_at_close": {
+        "bets": 2232,
+        "win_rate": 0.504,
+        "roi": -0.0343,
+        "roi_90pct": [
+          -0.0703,
+          -0.0006
+        ],
+        "units": -76.7,
+        "max_drawdown_units": 96.7,
+        "overs_share": 0.0,
+        "avg_edge": 0.022,
+        "qualifies": false
+      },
+      "calibration_blended": {
+        "(0.42, 0.47]": {
+          "n": 3617,
+          "predicted": 0.451,
+          "actual": 0.469
+        },
+        "(0.47, 0.53]": {
+          "n": 836,
+          "predicted": 0.476,
+          "actual": 0.522
+        }
+      }
+    },
+    "all stats": {
+      "bets": 3769,
+      "win_rate": 0.506,
+      "roi": -0.0249,
+      "roi_90pct": [
+        -0.0531,
+        0.0018
+      ],
+      "units": -93.9,
+      "max_drawdown_units": 140.0,
+      "overs_share": 0.02,
+      "avg_edge": 0.034
+    }
+  }
+}

@@ -35,7 +35,8 @@ import nba_model as nm  # noqa: E402  (official_statuses, norm_name)
 DATA_DIR = os.environ.get("NBA_DATA_DIR")
 BOX_URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_{}.parquet"
 SEASONS = [2022, 2023, 2024, 2025, 2026, 2027]
-TEST = [2024, 2025, 2026, 2027]
+TEST = [int(x) for x in os.environ.get("TEST_SEASONS", "2024,2025,2026,2027").split(",")]
+QUICK = os.environ.get("QUICK", "0") == "1"   # predictions only: no ablation, report not overwritten
 POS = {"G": "G", "PG": "G", "SG": "G", "F": "F", "SF": "F", "PF": "F", "C": "C"}
 ROT_MIN = 10.0      # a teammate counts toward vacated minutes if his recent average is at least this
 HALF = {"EW3": 3, "EW7": 7, "EW15": 15}
@@ -225,7 +226,7 @@ def evaluate(p, props_keys=None):
     # ablation: drop one group at a time (on the rotation subset, all test seasons)
     rot_mask = lambda df: df[df.MIN_EW7 >= 15]  # noqa: E731
     base = mae(rot_mask(allp), "pred")
-    for gname, gf in GROUPS.items():
+    for gname, gf in ([] if QUICK else GROUPS.items()):
         if gname == "recent":
             continue
         feats = [f for f in feats_all if f not in gf]
@@ -276,10 +277,11 @@ def main():
     p["game_id"] = p.game_id.astype(int)
     p["athlete_id"] = p.athlete_id.astype(int)
     out, allp = evaluate(p, prop_keys())
-    path = os.path.join(os.path.dirname(HERE), "backtest", "reports", "nba_minutes.json")
-    with open(path, "w") as f:
-        json.dump(out, f, indent=2)
-    print(json.dumps(out, indent=2))
+    if not QUICK:
+        path = os.path.join(os.path.dirname(HERE), "backtest", "reports", "nba_minutes.json")
+        with open(path, "w") as f:
+            json.dump(out, f, indent=2)
+    print(json.dumps(out["seasons"], indent=1))
     if DATA_DIR:
         allp.to_parquet(os.path.join(DATA_DIR, "minutes_preds.parquet"), index=False)
 
