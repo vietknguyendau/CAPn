@@ -1,0 +1,560 @@
+{
+  "mae": {
+    "PTS": {
+      "2023-24": {
+        "n": 15176,
+        "model": 5.223,
+        "season_rate_x_minutes": 5.288,
+        "season_avg": 5.444,
+        "last_10": 5.458,
+        "last_5": 5.618,
+        "book_line_reference": 5.15
+      },
+      "2024-25": {
+        "n": 5135,
+        "model": 4.845,
+        "season_rate_x_minutes": 4.873,
+        "season_avg": 5.071,
+        "last_10": 5.09,
+        "last_5": 5.231,
+        "book_line_reference": 4.732
+      },
+      "2025-26": {
+        "n": 2600,
+        "model": 4.9,
+        "season_rate_x_minutes": 5.058,
+        "season_avg": 5.275,
+        "last_10": 5.09,
+        "last_5": 5.199,
+        "book_line_reference": 4.706
+      },
+      "2026-27": {
+        "n": 5395,
+        "model": 4.983,
+        "season_rate_x_minutes": 5.018,
+        "season_avg": 5.22,
+        "last_10": 5.144,
+        "last_5": 5.339,
+        "book_line_reference": 4.855
+      },
+      "all": {
+        "n": 28306,
+        "model": 5.079,
+        "season_rate_x_minutes": 5.14,
+        "season_avg": 5.318,
+        "last_10": 5.298,
+        "last_5": 5.456,
+        "book_line_reference": 4.977
+      }
+    },
+    "REB": {
+      "2023-24": {
+        "n": 15899,
+        "model": 2.087,
+        "season_rate_x_minutes": 2.094,
+        "season_avg": 2.154,
+        "last_10": 2.162,
+        "last_5": 2.242,
+        "book_line_reference": 2.089
+      },
+      "2024-25": {
+        "n": 7049,
+        "model": 1.93,
+        "season_rate_x_minutes": 1.935,
+        "season_avg": 2.013,
+        "last_10": 2.005,
+        "last_5": 2.063,
+        "book_line_reference": 1.92
+      },
+      "2025-26": {
+        "n": 2790,
+        "model": 2.004,
+        "season_rate_x_minutes": 2.025,
+        "season_avg": 2.1,
+        "last_10": 2.052,
+        "last_5": 2.149,
+        "book_line_reference": 2.008
+      },
+      "2026-27": {
+        "n": 5032,
+        "model": 2.027,
+        "season_rate_x_minutes": 2.033,
+        "season_avg": 2.13,
+        "last_10": 2.096,
+        "last_5": 2.169,
+        "book_line_reference": 2.023
+      },
+      "all": {
+        "n": 30770,
+        "model": 2.034,
+        "season_rate_x_minutes": 2.042,
+        "season_avg": 2.113,
+        "last_10": 2.105,
+        "last_5": 2.181,
+        "book_line_reference": 2.032
+      }
+    },
+    "AST": {
+      "2023-24": {
+        "n": 13606,
+        "model": 1.628,
+        "season_rate_x_minutes": 1.645,
+        "season_avg": 1.681,
+        "last_10": 1.69,
+        "last_5": 1.74,
+        "book_line_reference": 1.633
+      },
+      "2024-25": {
+        "n": 7826,
+        "model": 1.424,
+        "season_rate_x_minutes": 1.433,
+        "season_avg": 1.475,
+        "last_10": 1.481,
+        "last_5": 1.511,
+        "book_line_reference": 1.428
+      },
+      "2025-26": {
+        "n": 2321,
+        "model": 1.578,
+        "season_rate_x_minutes": 1.629,
+        "season_avg": 1.658,
+        "last_10": 1.63,
+        "last_5": 1.648,
+        "book_line_reference": 1.589
+      },
+      "2026-27": {
+        "n": 4028,
+        "model": 1.636,
+        "season_rate_x_minutes": 1.638,
+        "season_avg": 1.692,
+        "last_10": 1.676,
+        "last_5": 1.752,
+        "book_line_reference": 1.632
+      },
+      "all": {
+        "n": 27781,
+        "model": 1.568,
+        "season_rate_x_minutes": 1.583,
+        "season_avg": 1.623,
+        "last_10": 1.624,
+        "last_5": 1.669,
+        "book_line_reference": 1.571
+      }
+    },
+    "FG3": {
+      "2023-24": {
+        "n": 16512,
+        "model": 1.066,
+        "season_rate_x_minutes": 1.072,
+        "season_avg": 1.091,
+        "last_10": 1.108,
+        "last_5": 1.143,
+        "book_line_reference": 1.106
+      },
+      "2024-25": {
+        "n": 7740,
+        "model": 1.074,
+        "season_rate_x_minutes": 1.078,
+        "season_avg": 1.106,
+        "last_10": 1.11,
+        "last_5": 1.144,
+        "book_line_reference": 1.113
+      },
+      "2025-26": {
+        "n": 2724,
+        "model": 1.109,
+        "season_rate_x_minutes": 1.118,
+        "season_avg": 1.168,
+        "last_10": 1.146,
+        "last_5": 1.187,
+        "book_line_reference": 1.149
+      },
+      "2026-27": {
+        "n": 4361,
+        "model": 1.135,
+        "season_rate_x_minutes": 1.138,
+        "season_avg": 1.177,
+        "last_10": 1.167,
+        "last_5": 1.213,
+        "book_line_reference": 1.161
+      },
+      "all": {
+        "n": 31337,
+        "model": 1.081,
+        "season_rate_x_minutes": 1.087,
+        "season_avg": 1.114,
+        "last_10": 1.12,
+        "last_5": 1.156,
+        "book_line_reference": 1.119
+      }
+    },
+    "PRA": {
+      "2024-25": {
+        "n": 2371,
+        "model": 6.108,
+        "season_rate_x_minutes": 6.19,
+        "season_avg": 6.498,
+        "last_10": 6.433,
+        "last_5": 6.578,
+        "book_line_reference": 5.927
+      },
+      "2025-26": {
+        "n": 1869,
+        "model": 6.56,
+        "season_rate_x_minutes": 6.846,
+        "season_avg": 7.006,
+        "last_10": 6.717,
+        "last_5": 6.81,
+        "book_line_reference": 6.266
+      },
+      "2026-27": {
+        "n": 4281,
+        "model": 6.506,
+        "season_rate_x_minutes": 6.53,
+        "season_avg": 6.763,
+        "last_10": 6.683,
+        "last_5": 6.926,
+        "book_line_reference": 6.316
+      },
+      "all": {
+        "n": 8521,
+        "model": 6.407,
+        "season_rate_x_minutes": 6.505,
+        "season_avg": 6.743,
+        "last_10": 6.621,
+        "last_5": 6.804,
+        "book_line_reference": 6.197
+      }
+    }
+  },
+  "ablation": {
+    "run": "Dec 17, all groups; change in MAE when a group is removed, players with a line for that stat",
+    "results": {
+      "without opponent_pace": {
+        "PTS": {
+          "2023-24": 0.019,
+          "2024-25": -0.009,
+          "2025-26": 0.014,
+          "2026-27": -0.009
+        },
+        "REB": {
+          "2023-24": 0.003,
+          "2024-25": 0.001,
+          "2025-26": 0.01,
+          "2026-27": 0.001
+        },
+        "AST": {
+          "2023-24": 0.005,
+          "2024-25": 0.005,
+          "2025-26": 0.011,
+          "2026-27": -0.0
+        },
+        "FG3": {
+          "2023-24": 0.001,
+          "2024-25": 0.004,
+          "2025-26": -0.0,
+          "2026-27": -0.003
+        }
+      },
+      "without vacated": {
+        "PTS": {
+          "2023-24": 0.013,
+          "2024-25": 0.002,
+          "2025-26": 0.028,
+          "2026-27": 0.003
+        },
+        "REB": {
+          "2023-24": 0.0,
+          "2024-25": -0.001,
+          "2025-26": -0.0,
+          "2026-27": 0.003
+        },
+        "AST": {
+          "2023-24": 0.003,
+          "2024-25": -0.0,
+          "2025-26": 0.01,
+          "2026-27": -0.0
+        },
+        "FG3": {
+          "2023-24": 0.001,
+          "2024-25": 0.0,
+          "2025-26": 0.001,
+          "2026-27": -0.001
+        }
+      },
+      "without rest": {
+        "PTS": {
+          "2023-24": 0.002,
+          "2024-25": -0.002,
+          "2025-26": -0.003,
+          "2026-27": 0.001
+        },
+        "REB": {
+          "2023-24": 0.0,
+          "2024-25": 0.0,
+          "2025-26": 0.002,
+          "2026-27": 0.0
+        },
+        "AST": {
+          "2023-24": -0.001,
+          "2024-25": -0.001,
+          "2025-26": 0.001,
+          "2026-27": 0.001
+        },
+        "FG3": {
+          "2023-24": 0.001,
+          "2024-25": -0.0,
+          "2025-26": -0.0,
+          "2026-27": 0.0
+        }
+      },
+      "without home": {
+        "PTS": {
+          "2023-24": 0.003,
+          "2024-25": -0.0,
+          "2025-26": -0.001,
+          "2026-27": -0.003
+        },
+        "REB": {
+          "2023-24": -0.0,
+          "2024-25": -0.001,
+          "2025-26": -0.001,
+          "2026-27": 0.001
+        },
+        "AST": {
+          "2023-24": 0.001,
+          "2024-25": 0.0,
+          "2025-26": 0.002,
+          "2026-27": 0.001
+        },
+        "FG3": {
+          "2023-24": 0.001,
+          "2024-25": 0.001,
+          "2025-26": -0.002,
+          "2026-27": -0.0
+        }
+      }
+    }
+  },
+  "simulation": {
+    "2024-25": {
+      "variance_fit_c_r": {
+        "PTS": [
+          2.28,
+          500.0
+        ],
+        "REB": [
+          1.0,
+          59.8
+        ],
+        "AST": [
+          1.0,
+          35.7
+        ],
+        "FG3": [
+          1.0,
+          30.5
+        ]
+      },
+      "by_stat": {
+        "PTS": {
+          "n": 5290,
+          "inside_80pct_range": 0.774,
+          "below_10th": 0.116,
+          "above_90th": 0.109,
+          "below_median": 0.493,
+          "mean_bias": -0.046,
+          "preview_brier_model": 0.2599,
+          "preview_brier_book": 0.2507
+        },
+        "REB": {
+          "n": 7218,
+          "inside_80pct_range": 0.791,
+          "below_10th": 0.099,
+          "above_90th": 0.11,
+          "below_median": 0.495,
+          "mean_bias": -0.077,
+          "preview_brier_model": 0.2519,
+          "preview_brier_book": 0.2527
+        },
+        "AST": {
+          "n": 8003,
+          "inside_80pct_range": 0.802,
+          "below_10th": 0.1,
+          "above_90th": 0.099,
+          "below_median": 0.501,
+          "mean_bias": 0.027,
+          "preview_brier_model": 0.2479,
+          "preview_brier_book": 0.2545
+        },
+        "FG3": {
+          "n": 7917,
+          "inside_80pct_range": 0.788,
+          "below_10th": 0.1,
+          "above_90th": 0.111,
+          "below_median": 0.487,
+          "mean_bias": -0.058,
+          "preview_brier_model": 0.2414,
+          "preview_brier_book": 0.2583
+        },
+        "PRA": {
+          "n": 2373,
+          "inside_80pct_range": 0.771,
+          "below_10th": 0.116,
+          "above_90th": 0.113,
+          "below_median": 0.494,
+          "mean_bias": -0.001,
+          "preview_brier_model": 0.2599,
+          "preview_brier_book": 0.251
+        }
+      }
+    },
+    "2025-26": {
+      "variance_fit_c_r": {
+        "PTS": [
+          2.4,
+          500.0
+        ],
+        "REB": [
+          1.0,
+          53.6
+        ],
+        "AST": [
+          1.0,
+          39.9
+        ],
+        "FG3": [
+          1.0,
+          27.8
+        ]
+      },
+      "by_stat": {
+        "PTS": {
+          "n": 2660,
+          "inside_80pct_range": 0.788,
+          "below_10th": 0.102,
+          "above_90th": 0.109,
+          "below_median": 0.495,
+          "mean_bias": -0.073,
+          "preview_brier_model": 0.2609,
+          "preview_brier_book": 0.2503
+        },
+        "REB": {
+          "n": 2874,
+          "inside_80pct_range": 0.81,
+          "below_10th": 0.096,
+          "above_90th": 0.093,
+          "below_median": 0.491,
+          "mean_bias": 0.013,
+          "preview_brier_model": 0.2507,
+          "preview_brier_book": 0.2512
+        },
+        "AST": {
+          "n": 2371,
+          "inside_80pct_range": 0.797,
+          "below_10th": 0.099,
+          "above_90th": 0.104,
+          "below_median": 0.496,
+          "mean_bias": -0.005,
+          "preview_brier_model": 0.2452,
+          "preview_brier_book": 0.2505
+        },
+        "FG3": {
+          "n": 2818,
+          "inside_80pct_range": 0.796,
+          "below_10th": 0.098,
+          "above_90th": 0.106,
+          "below_median": 0.484,
+          "mean_bias": -0.022,
+          "preview_brier_model": 0.2428,
+          "preview_brier_book": 0.2487
+        },
+        "PRA": {
+          "n": 1877,
+          "inside_80pct_range": 0.782,
+          "below_10th": 0.107,
+          "above_90th": 0.112,
+          "below_median": 0.505,
+          "mean_bias": -0.019,
+          "preview_brier_model": 0.2622,
+          "preview_brier_book": 0.2499
+        }
+      }
+    },
+    "2026-27": {
+      "variance_fit_c_r": {
+        "PTS": [
+          2.43,
+          500.0
+        ],
+        "REB": [
+          1.0,
+          56.0
+        ],
+        "AST": [
+          1.0,
+          39.9
+        ],
+        "FG3": [
+          1.0,
+          29.6
+        ]
+      },
+      "by_stat": {
+        "PTS": {
+          "n": 5617,
+          "inside_80pct_range": 0.811,
+          "below_10th": 0.096,
+          "above_90th": 0.093,
+          "below_median": 0.501,
+          "mean_bias": 0.007,
+          "preview_brier_model": 0.2583,
+          "preview_brier_book": 0.2493
+        },
+        "REB": {
+          "n": 5239,
+          "inside_80pct_range": 0.804,
+          "below_10th": 0.095,
+          "above_90th": 0.101,
+          "below_median": 0.49,
+          "mean_bias": -0.067,
+          "preview_brier_model": 0.2508,
+          "preview_brier_book": 0.2463
+        },
+        "AST": {
+          "n": 4197,
+          "inside_80pct_range": 0.805,
+          "below_10th": 0.094,
+          "above_90th": 0.101,
+          "below_median": 0.489,
+          "mean_bias": -0.053,
+          "preview_brier_model": 0.2503,
+          "preview_brier_book": 0.2452
+        },
+        "FG3": {
+          "n": 4543,
+          "inside_80pct_range": 0.794,
+          "below_10th": 0.102,
+          "above_90th": 0.104,
+          "below_median": 0.488,
+          "mean_bias": -0.03,
+          "preview_brier_model": 0.246,
+          "preview_brier_book": 0.2434
+        },
+        "PRA": {
+          "n": 4456,
+          "inside_80pct_range": 0.802,
+          "below_10th": 0.097,
+          "above_90th": 0.102,
+          "below_median": 0.496,
+          "mean_bias": -0.08,
+          "preview_brier_model": 0.2583,
+          "preview_brier_book": 0.2496
+        }
+      }
+    }
+  },
+  "notes": [
+    "MAE on player-games with a book line for that stat. book_line_reference = the line itself used as a forecast (reference only; market tests are Phase 4). preview_brier_* compare over/under odds at the book's line: model simulation vs the book's no-vig price; also Phase 4 territory."
+  ]
+}

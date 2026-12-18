@@ -98,7 +98,12 @@ def team_games(b):
 def player_history(b, t):
     """Per player-game, from his earlier games only."""
     p = b[b.played].merge(t[["team_id", "game_id", "tidx"]], on=["team_id", "game_id"]).sort_values(["athlete_id", "date"])
+    num = lambda c: pd.to_numeric(p[c], errors="coerce").fillna(0)  # noqa: E731
+    p["USG"] = num("field_goals_attempted") + 0.44 * num("free_throws_attempted") + num("turnovers")
+    p["AST"], p["REB"] = num("assists"), num("rebounds")
     g = p.groupby("athlete_id")
+    for c in ("USG", "AST", "REB"):   # per-game volume, used for what absent teammates leave behind (Phase 3)
+        p[f"{c}_EW_after"] = g[c].transform(lambda s: s.ewm(halflife=7).mean())
     for k, h in HALF.items():
         p[f"MIN_{k}_after"] = g.MIN.transform(lambda s, h=h: s.ewm(halflife=h).mean())
         p[f"MIN_{k}"] = g[f"MIN_{k}_after"].shift(1)
@@ -128,7 +133,7 @@ def player_history(b, t):
 def vacated(b, t, p):
     """Minutes left open by rotation teammates: from pre-game reports (today) and actual absences (past)."""
     # each player's recency-weighted minutes after each played game, to read as of a later date
-    ew = p[["athlete_id", "date", "MIN_EW7_after", "pos", "name", "team_id", "season"]].rename(
+    ew = p[["athlete_id", "date", "MIN_EW7_after", "USG_EW_after", "AST_EW_after", "REB_EW_after", "pos", "name", "team_id", "season"]].rename(
         columns={"MIN_EW7_after": "EW", "team_id": "last_team", "season": "last_season"})
     # candidates: anyone who played for the team in its previous 10 games
     played = p[["athlete_id", "team_id", "tidx"]]
@@ -147,6 +152,8 @@ def vacated(b, t, p):
     cand["w"] = cand.w.fillna(0.0)
     cand["vac_pre"] = cand.w * cand.EW
     cand["vac_act"] = cand.out_actual * cand.EW
+    for c in ("USG", "AST", "REB"):
+        cand[f"vac_{c.lower()}"] = cand.w * cand[f"{c}_EW_after"]
     return cand
 
 
@@ -156,13 +163,16 @@ def build():
     p = player_history(b, t)
     cand = vacated(b, t, p)
     # team and position totals, then remove the player's own share
-    tot = cand.groupby(["game_id", "team_id"]).agg(V_PRE=("vac_pre", "sum"), V_ACT=("vac_act", "sum")).reset_index()
+    tot = cand.groupby(["game_id", "team_id"]).agg(V_PRE=("vac_pre", "sum"), V_ACT=("vac_act", "sum"), V_USG=("vac_usg", "sum"),
+                                                     V_AST=("vac_ast", "sum"), V_REB=("vac_reb", "sum")).reset_index()
     pos = cand.groupby(["game_id", "team_id", "pos"]).agg(VP_PRE=("vac_pre", "sum")).reset_index()
-    own = cand[["game_id", "athlete_id", "vac_pre", "vac_act", "w"]]
+    own = cand[["game_id", "athlete_id", "vac_pre", "vac_act", "w", "vac_usg", "vac_ast", "vac_reb"]]
     p = p.merge(tot, on=["game_id", "team_id"], how="left").merge(pos, on=["game_id", "team_id", "pos"], how="left")
     p = p.merge(own, on=["game_id", "athlete_id"], how="left")
-    for c in ["V_PRE", "V_ACT", "VP_PRE", "vac_pre", "vac_act", "w"]:
+    for c in ["V_PRE", "V_ACT", "VP_PRE", "vac_pre", "vac_act", "w", "V_USG", "V_AST", "V_REB", "vac_usg", "vac_ast", "vac_reb"]:
         p[c] = p[c].fillna(0.0)
+    for c in ("USG", "AST", "REB"):   # teammates' expected volume missing tonight (report-weighted), excluding his own
+        p[f"VAC_{c}"] = p[f"V_{c}"] - p[f"vac_{c.lower()}"]
     p["VAC_PRE"] = p.V_PRE - p.vac_pre
     p["VAC_PRE_POS"] = p.VP_PRE - p.vac_pre
     p["VAC_ACT"] = p.V_ACT - p.vac_act
