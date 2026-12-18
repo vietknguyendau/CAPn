@@ -54,12 +54,11 @@ def events(sport: str, season: int, since: dt.date | None):
         start, end = dt.date(season - 1, 10, 1), dt.date(season, 6, 30)
         if since:
             start = max(start, since)
-        d = start
-        while d <= end:
-            e = min(end, d + dt.timedelta(days=13))
-            sb = get(f"{SITE.format(path=site)}?dates={d:%Y%m%d}-{e:%Y%m%d}&limit=1000") or {}
-            out += sb.get("events", [])
-            d = e + dt.timedelta(days=1)
+        end = min(end, dt.date.today() + dt.timedelta(days=2))
+        days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
+        with ThreadPoolExecutor(4) as pool:
+            for sb in pool.map(lambda d: get(f"{SITE.format(path=site)}?dates={d:%Y%m%d}") or {}, days):
+                out += sb.get("events", [])
     else:
         for st, weeks in ((2, range(1, 19)), (3, range(1, 6))):
             for w in weeks:
