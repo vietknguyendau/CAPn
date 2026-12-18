@@ -108,6 +108,10 @@ def props_for(sport: str, ev: dict):
                     "target_open": ((it.get("open") or {}).get("target") or {}).get("value"),
                     "last_updated": it.get("lastUpdated"),
                     "extra": json.dumps(extra) if extra else None,
+                    # raw blocks, kept whole: their layout differs by book, sport and season
+                    "odds_raw": json.dumps(o) if o else None,
+                    "current_raw": json.dumps(it.get("current")) if it.get("current") else None,
+                    "open_raw": json.dumps(it.get("open")) if it.get("open") else None,
                 })
                 n += 1
             if page >= pb.get("pageCount", 1):
