@@ -1,0 +1,38 @@
+name: NBA props (live, paper only)
+
+# After each official NBA injury report (11 AM, 1 PM, 5 PM ET): pulls today's DraftKings player props
+# from ESPN's free odds API, projects every player, uploads the slate to the site, logs new leans to the
+# paper ledger and grades finished ones. Never places bets.
+on:
+  schedule:
+    - cron: "23 16 * 10-12,1-6 *"
+    - cron: "23 18 * 10-12,1-6 *"
+    - cron: "23 22 * 10-12,1-6 *"
+  workflow_dispatch:
+
+jobs:
+  props:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Install packages
+        run: pip install pandas numpy pyarrow scikit-learn requests nbainjuries
+      - name: Get this season's injury reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p cache
+          S=$(python -c "import datetime as d; t=d.date.today(); print(t.year + (t.month >= 8))")
+          gh release download nba-injury-reports -p "nba_injury_reports_$S.parquet" -D cache || echo "none yet"
+      - name: Project, upload, log and grade
+        env:
+          NBA_DATA_DIR: cache
+          BOARD_URL: ${{ secrets.BOARD_URL }}
+          MODEL_SECRET: ${{ secrets.MODEL_SECRET }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_BYPASS }}
+        run: python model/props/live.py

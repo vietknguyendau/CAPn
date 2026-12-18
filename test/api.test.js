@@ -211,3 +211,23 @@ test("NBA prediction finds model inputs by name and refuses to guess a missing o
   const broken = { ...model, margin: { ...model.margin, features: [...model.margin.features, "D_UNKNOWN_STAT"], coefs: [...model.margin.coefs, 1] } };
   assert.equal(L.predict(L.SPORTS.nba, broken, g, inj), null);
 });
+
+test("props ledger summary: units, ROI, CLV and beat-the-close", async () => {
+  const { summarize } = await import("../api/props.js");
+  const s = summarize([
+    { id: "1", stat: "FG3", grade: { result: "win", profit: 1.2, clv: 0.02 } },
+    { id: "2", stat: "FG3", grade: { result: "loss", profit: -1, clv: -0.01 } },
+    { id: "3", stat: "REB", grade: { result: "push", profit: 0 } },
+    { id: "4", stat: "REB", grade: { result: "void", profit: 0 } },
+    { id: "5", stat: "AST" },
+  ]);
+  assert.equal(s.all.logged, 5);
+  assert.equal(s.all.graded, 3);          // voids don't count
+  assert.equal(s.all.pending, 1);
+  assert.equal(s.all.wins, 1); assert.equal(s.all.losses, 1); assert.equal(s.all.pushes, 1);
+  assert.equal(s.all.units, 0.2);
+  assert.equal(s.all.roi, 0.0667);
+  assert.equal(s.all.avg_clv, 0.005);
+  assert.equal(s.all.beat_close, 0.5);
+  assert.equal(s.by_stat.FG3.wins, 1);
+});

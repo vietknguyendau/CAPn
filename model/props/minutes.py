@@ -158,8 +158,10 @@ def vacated(b, t, p):
     return cand
 
 
-def build():
-    b = load_box()
+def build(b=None):
+    """b: box rows (load_box()); live use appends tonight's games as played rows with zero stats,
+    whose features then come from earlier games only."""
+    b = load_box() if b is None else b
     t = team_games(b)
     p = player_history(b, t)
     cand = vacated(b, t, p)

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Props · CapNTheLines</title>
+<link rel="icon" type="image/png" href="brand/favicon.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<meta name="theme-color" content="#121A24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #EEF2F5; --surface: #FFFFFF; --ink: #1B2533; --steel: #5B6B7F; --rule: #CDD5DE; --track: #DCE3EA;
+  --zone: #1F8A5B; --zone-wash: #DDF1E6; --warn: #A86A00; --warn-wash: #FBF0D9; --stop: #B3261E;
+  --gold: #A87A00; --cyan: #0A86AD; --bar: #2a78d6;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #121A24; --surface: #18222F; --ink: #E6ECF2; --steel: #8C9AAB; --rule: #2A3646;
+    --track: #253141; --zone: #3DBE84; --zone-wash: #17372A; --warn: #E0A93A; --warn-wash: #3A2E14; --stop: #F2867C;
+    --gold: #F5C518; --cyan: #2BD2F5; --bar: #3987e5; }
+}
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+main { max-width: 820px; margin: 0 auto; padding: 28px 18px 64px; }
+h1 { font: 700 2.6rem/1 var(--display); margin: 0 0 6px; letter-spacing: .01em; }
+h2 { font: 700 1.6rem/1.1 var(--display); margin: 32px 0 10px; }
+.status { color: var(--steel); margin: 0; font-size: .95rem; }
+.status strong { color: var(--ink); font-weight: 500; }
+.brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; text-decoration: none; }
+.brand img { width: 48px; height: 48px; border-radius: 10px; display: block; }
+.wordmark { font: italic 700 1.9rem/1 var(--display); letter-spacing: .01em; }
+.wordmark .c1 { color: var(--gold); } .wordmark .c2 { color: var(--cyan); } .wordmark .c3 { color: var(--ink); }
+.topbar { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; margin: 0 0 14px; }
+.tabs { display: flex; gap: 6px; }
+.tabs a { color: var(--steel); border: 1px solid var(--rule); font: 700 1.05rem/1 var(--display); letter-spacing: .03em;
+  padding: 9px 14px; border-radius: 8px; text-decoration: none; }
+.tabs a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.notice { background: var(--warn-wash); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 6px; margin: 14px 0; font-size: .95rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 16px 0 8px; align-items: end; }
+.controls label { display: flex; flex-direction: column; font-size: .8rem; color: var(--steel); gap: 3px; }
+.controls select, .controls input[type=search] { font: 500 .95rem var(--body); padding: 7px 8px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.controls .check { flex-direction: row; align-items: center; gap: 6px; font-size: .95rem; color: var(--ink); padding-bottom: 6px; }
+.game-h { font: 700 1.25rem/1.2 var(--display); margin: 22px 0 6px; color: var(--steel); }
+details.prop { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; margin: 6px 0; }
+details.prop[data-label="lean"] { border-left: 4px solid var(--warn); }
+details.prop > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+details.prop > summary::-webkit-details-marker { display: none; }
+.who { font-weight: 600; line-height: 1.25; }
+.who small { display: block; color: var(--steel); font-weight: 400; font-size: .82rem; }
+.mid { font-size: .92rem; line-height: 1.3; }
+.mid .proj { color: var(--steel); font-size: .82rem; display: block; }
+.chip { display: inline-block; font: 700 .78rem/1 var(--body); letter-spacing: .03em; text-transform: uppercase; padding: 6px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.lean { background: var(--warn-wash); color: var(--warn); border: 1px solid var(--warn); }
+.chip.gray { background: var(--track); color: var(--steel); }
+.chip.role { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.body { padding: 4px 14px 14px; border-top: 1px solid var(--rule); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 10px; }
+.kv { font-size: .9rem; }
+.kv div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--rule); padding: 3px 0; }
+.kv div span:first-child { color: var(--steel); }
+.ev h4 { margin: 12px 0 4px; font: 700 1rem var(--display); letter-spacing: .02em; }
+.ev ul { margin: 0; padding-left: 18px; font-size: .9rem; }
+.ev .for li::marker { color: var(--zone); } .ev .against li::marker { color: var(--stop); }
+.fresh { color: var(--steel); font-size: .8rem; margin-top: 10px; }
+svg.dist { width: 100%; height: auto; display: block; margin-top: 8px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { color: var(--steel); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.stat { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+.stat b { display: block; font: 700 1.5rem/1.1 var(--display); }
+.stat span { color: var(--steel); font-size: .8rem; }
+.win { color: var(--zone); } .loss { color: var(--stop); }
+.empty { color: var(--steel); padding: 20px 0; }
+@media (max-width: 600px) {
+  details.prop > summary { grid-template-columns: 1fr auto; }
+  .mid { grid-column: 1 / -1; order: 3; }
+  .grid2 { grid-template-columns: 1fr; }
+  h1 { font-size: 2.2rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./" aria-label="CapNTheLines home">
+    <img src="brand/logo-mark.png" alt="" width="48" height="48">
+    <span class="wordmark"><span class="c1">Cap</span><span class="c2">NThe</span><span class="c3">Lines</span></span>
+  </a>
+  <div class="topbar">
+    <div class="tabs" role="navigation" aria-label="Pages">
+      <a href="./">Board</a>
+      <a href="props.html" aria-current="page">NBA Props</a>
+    </div>
+  </div>
+  <h1>NBA player props</h1>
+  <p class="status" id="status">Loading tonight's props…</p>
+  <div class="notice" id="notice">Paper tracking only.</div>
+
+  <div class="controls">
+    <label>Stat <select id="fStat"><option value="">All</option></select></label>
+    <label>Game <select id="fGame"><option value="">All games</option></select></label>
+    <label>Player <input type="search" id="fName" placeholder="Search"></label>
+    <label>Sort <select id="fSort"><option value="edge">Biggest edge</option><option value="tip">Tip-off</option></select></label>
+    <label class="check"><input type="checkbox" id="fLean"> Leans only</label>
+  </div>
+  <div id="list"></div>
+
+  <h2>Paper ledger</h2>
+  <p class="status">Every lean is logged once, at the price when it first appeared, and graded after the game. Closing line value (CLV) compares that price with DraftKings' close: above zero means the market moved our way.</p>
+  <div class="stats" id="ledgerStats"></div>
+  <div class="tbl" id="ledgerByStat"></div>
+  <h2 style="font-size:1.25rem">Recent leans</h2>
+  <div class="tbl" id="ledgerRecent"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const pct = (x, d = 1) => x == null ? "–" : `${(x * 100).toFixed(d)}%`;
+const spct = (x, d = 1) => x == null ? "–" : `${x >= 0 ? "+" : ""}${(x * 100).toFixed(d)}%`;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+let slate = null;
+
+["fStat", "fGame", "fSort"].forEach((id) => { const v = store.get(`props.${id}`); if (v != null) $(id).dataset.saved = v; });
+$("fLean").checked = store.get("props.fLean") === "1";
+
+async function load() {
+  try {
+    const r = await fetch("/api/props", { cache: "no-store" });
+    slate = await r.json();
+  } catch { slate = null; }
+  if (!slate || !slate.rows) {
+    $("status").textContent = "No props yet today. The job runs after each official injury report (about 10:30 AM, 12:30 PM and 4:30 PM Central).";
+    $("notice").hidden = true;
+    return;
+  }
+  const s = slate;
+  const rep = s.injury_report_et ? `${s.injury_report_et.slice(11, 16)} ET injury report` : "latest published injury report";
+  $("status").innerHTML = `Updated <strong>${ago(s.generated_at)}</strong> · ${esc(rep)} · DraftKings lines via ESPN · ${s.rows.length} lines in ${s.games.length} games`;
+  const cand = Object.entries(s.stats).filter(([, v]) => v.candidate).map(([, v]) => v);
+  const validated = Object.values(s.stats).filter((v) => v.validated);
+  $("notice").innerHTML = validated.length
+    ? "Paper tracking only."
+    : `<strong>Paper tracking only. No prop category has beaten the closing line yet</strong>, so leans are marked <em>not validated</em> and nothing is Green. `
+      + (cand.length ? `${esc(cand[0].name[0].toUpperCase() + cand[0].name.slice(1))} is the leading candidate: ${spct(cand[0].held_out.roi)} held out (range ${spct(cand[0].held_out.roi_90pct[0])} to ${spct(cand[0].held_out.roi_90pct[1])}, ${cand[0].held_out.bets} bets). ` : "")
+      + `A lean means the model plus market price shows at least ${pct(s.ev_min, 0)} expected value at DraftKings' current price. PRA shows projections only.`;
+  const stats = Object.entries(s.stats);
+  $("fStat").innerHTML = `<option value="">All</option>` + stats.map(([k, v]) => `<option value="${k}">${esc(v.name[0].toUpperCase() + v.name.slice(1))}</option>`).join("");
+  $("fGame").innerHTML = `<option value="">All games</option>` + s.games.map((g) => `<option value="${g.id}">${esc(g.away)} @ ${esc(g.home)} · ${time(g.tip)}</option>`).join("");
+  ["fStat", "fGame", "fSort"].forEach((id) => { if ($(id).dataset.saved != null && [...$(id).options].some((o) => o.value === $(id).dataset.saved)) $(id).value = $(id).dataset.saved; });
+  render();
+}
+
+function distSvg(r) {
+  const d = r.dist; if (!d || !d.p.length) return "";
+  const W = 640, H = 120, pad = 22, n = d.p.length, bw = (W - 2 * pad) / n, mx = Math.max(...d.p);
+  const x = (v) => pad + ((v - d.start) / d.width) * bw;
+  let bars = "";
+  d.p.forEach((p, i) => {
+    const v0 = d.start + i * d.width, h = mx ? (p / mx) * (H - 40) : 0;
+    const over = v0 > r.line;
+    bars += `<rect x="${(pad + i * bw + 1).toFixed(1)}" y="${(H - 22 - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--bar)" opacity="${over ? 1 : 0.45}"><title>${v0}${d.width > 1 ? "–" + (v0 + d.width - 1) : ""}: ${(p * 100).toFixed(1)}%</title></rect>`;
+  });
+  const lx = x(r.line + 0.5 * (d.width === 1 ? 1 : 0)) ;
+  const ticks = [];
+  const step = Math.max(1, Math.ceil(n / 8)) * d.width;
+  for (let v = d.start; v < d.start + n * d.width; v += step) ticks.push(`<text x="${(x(v) + bw / 2).toFixed(1)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--steel)">${v}</text>`);
+  return `<svg class="dist" viewBox="0 0 ${W} ${H}" role="img" aria-label="Simulated ${esc(r.stat_name)} for ${esc(r.player)}: ${pct(r.p_model, 0)} over ${r.line}">
+    ${bars}<line x1="${lx.toFixed(1)}" x2="${lx.toFixed(1)}" y1="8" y2="${H - 22}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="${(lx + 4).toFixed(1)}" y="16" font-size="12" fill="var(--ink)">Line ${r.line}</text>${ticks.join("")}</svg>`;
+}
+
+function card(r) {
+  const lean = r.label === "lean";
+  const chip = lean ? `<span class="chip lean" title="Not validated: this stat has not beaten the closing line in testing">Lean ${r.side} · not validated</span>`
+                    : `<span class="chip gray">Gray</span>`;
+  const price = r.side === "over" ? r.price_over : r.price_under;
+  const role = r.role ? `<span class="chip role" title="${r.role.lasting ? "Looks lasting" : "Tied to tonight's lineup (temporary)"}">${esc(r.role.label)}</span>` : "";
+  const statusTxt = r.status >= 1 ? "Out on report" : r.status >= 0.85 ? "Doubtful" : r.status >= 0.5 ? "Questionable" : "Not listed";
+  const tm = r.teammates_out || {};
+  const of = r.matchup && r.matchup.opp_factor != null ? `${r.matchup.opp_factor >= 1 ? "+" : ""}${((r.matchup.opp_factor - 1) * 100).toFixed(0)}% vs average` : "–";
+  return `<details class="prop" data-label="${r.label}">
+  <summary>
+    <div class="who">${esc(r.player)}<small>${esc(r.team)} vs ${esc(r.opp)} · ${time(r.tip)} · ${esc(r.stat_name)}</small></div>
+    <div class="mid"><strong>${lean ? r.side[0].toUpperCase() + r.side.slice(1) + " " : "O/U "}${r.line}</strong> ${lean ? esc(price) + " · edge " + spct(r.ev) : ""}
+      <span class="proj">Projection ${r.proj.mean.toFixed(1)} (80%: ${r.proj.p10}–${r.proj.p90}) · over ${pct(r.p_blend, 0)}</span></div>
+    <div>${chip}</div>
+  </summary>
+  <div class="body">
+    ${role}
+    ${distSvg(r)}
+    <div class="grid2">
+      <div class="kv">
+        <div><span>Projection (mean / median)</span><span>${r.proj.mean.toFixed(1)} / ${r.proj.median}</span></div>
+        <div><span>Middle 50% / 80%</span><span>${r.proj.p25}–${r.proj.p75} / ${r.proj.p10}–${r.proj.p90}</span></div>
+        <div><span>Minutes (proj / season / last 5)</span><span>${r.minutes.proj ?? "–"} / ${r.minutes.season ?? "–"} / ${r.minutes.last5 ?? "–"}</span></div>
+        <div><span>Season avg / last 5 (${r.history.games} games)</span><span>${r.history.season_avg ?? "–"} / ${r.history.last5 ?? "–"}</span></div>
+        <div><span>Injury report</span><span>${statusTxt}</span></div>
+        <div><span>Teammates out (min / shots)</span><span>${tm.minutes ?? 0} / ${tm.shots ?? 0}</span></div>
+        <div><span>Opponent vs ${esc(r.pos)} (${esc(r.stat_name)})</span><span>${of}</span></div>
+        <div><span>Game pace (league)</span><span>${r.matchup.pace ?? "–"} (${r.matchup.league_pace ?? "–"})</span></div>
+      </div>
+      <div class="kv">
+        <div><span>DraftKings over / under</span><span>${esc(r.price_over)} / ${esc(r.price_under)}</span></div>
+        <div><span>At open</span><span>${r.line_open ?? r.line} · ${esc(r.price_over_open ?? "–")} / ${esc(r.price_under_open ?? "–")}</span></div>
+        <div><span>Book, no vig (over)</span><span>${pct(r.p_book)}</span></div>
+        <div><span>Model alone (over)</span><span>${pct(r.p_model)}</span></div>
+        <div><span>Blended (over)</span><span>${pct(r.p_blend)}</span></div>
+        <div><span>Best side · expected value</span><span>${r.side} · ${spct(r.ev)}</span></div>
+        <div><span>Model weight in blend</span><span>${pct(slate.stats[r.stat].model_weight, 0)}</span></div>
+      </div>
+    </div>
+    <div class="ev">
+      <h4>Supporting the ${r.side}</h4><ul class="for">${r.evidence.for.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Nothing beyond the price</li>"}</ul>
+      <h4>Against</h4><ul class="against">${r.evidence.against.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    </div>
+    <p class="fresh">Line updated ${r.updated ? new Date(r.updated).toLocaleString([], { hour: "numeric", minute: "2-digit", month: "short", day: "numeric" }) : "–"} · projections ${ago(slate.generated_at)} · 1,000 seeded simulations</p>
+  </div>
+</details>`;
+}
+
+function render() {
+  if (!slate) return;
+  const st = $("fStat").value, gm = $("fGame").value, nm = $("fName").value.trim().toLowerCase(), leanOnly = $("fLean").checked, sort = $("fSort").value;
+  let rows = slate.rows.filter((r) => (!st || r.stat === st) && (!gm || String(r.game_id) === gm) && (!nm || r.player.toLowerCase().includes(nm)) && (!leanOnly || r.label === "lean"));
+  if (!rows.length) { $("list").innerHTML = `<p class="empty">Nothing matches. ${leanOnly ? "No leans right now: that's expected on many nights." : ""}</p>`; return; }
+  if (sort === "edge") {
+    rows.sort((a, b) => (b.label === "lean") - (a.label === "lean") || b.ev - a.ev);
+    $("list").innerHTML = rows.map(card).join("");
+  } else {
+    const games = slate.games.slice().sort((a, b) => new Date(a.tip) - new Date(b.tip));
+    $("list").innerHTML = games.map((g) => {
+      const gr = rows.filter((r) => r.game_id === g.id).sort((a, b) => (b.label === "lean") - (a.label === "lean") || b.ev - a.ev);
+      return gr.length ? `<div class="game-h">${esc(g.away)} @ ${esc(g.home)} · ${time(g.tip)}</div>` + gr.map(card).join("") : "";
+    }).join("");
+  }
+}
+["fStat", "fGame", "fSort", "fLean", "fName"].forEach((id) => $(id).addEventListener("input", () => {
+  if (id !== "fName") store.set(`props.${id}`, id === "fLean" ? ($(id).checked ? "1" : "0") : $(id).value);
+  render();
+}));
+
+async function loadLedger() {
+  let L;
+  try { L = await (await fetch("/api/props?ledger=1", { cache: "no-store" })).json(); } catch { return; }
+  const a = L.summary && L.summary.all;
+  if (!a || !a.logged) { $("ledgerStats").innerHTML = `<p class="empty">No leans logged yet. They appear here from the first run.</p>`; return; }
+  const box = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  $("ledgerStats").innerHTML = box(a.logged, "leans logged") + box(`${a.wins}-${a.losses}${a.pushes ? "-" + a.pushes : ""}`, "won-lost" + (a.pushes ? "-push" : ""))
+    + box(`${a.units >= 0 ? "+" : ""}${a.units}`, "units (1 per lean)") + box(spct(a.roi), "ROI") + box(spct(a.avg_clv), "avg CLV") + box(pct(a.beat_close, 0), "beat the close") + box(a.pending, "pending");
+  const names = { PTS: "Points", REB: "Rebounds", AST: "Assists", FG3: "Threes", PRA: "PRA" };
+  const by = Object.entries(L.summary.by_stat || {});
+  $("ledgerByStat").innerHTML = by.length ? `<table><thead><tr><th>Stat</th><th>Logged</th><th>W-L</th><th>Units</th><th>ROI</th><th>Avg CLV</th><th>Beat close</th></tr></thead><tbody>`
+    + by.map(([k, v]) => `<tr><td>${names[k] || k}</td><td>${v.logged}</td><td>${v.wins}-${v.losses}</td><td>${v.units}</td><td>${spct(v.roi)}</td><td>${spct(v.avg_clv)}</td><td>${pct(v.beat_close, 0)}</td></tr>`).join("") + `</tbody></table>` : "";
+  const recent = L.entries.slice().sort((x, y) => new Date(y.tip) - new Date(x.tip)).slice(0, 60);
+  $("ledgerRecent").innerHTML = `<table><thead><tr><th>Date</th><th>Player</th><th>Bet</th><th>Price</th><th>Edge</th><th>Result</th><th>CLV</th></tr></thead><tbody>`
+    + recent.map((e) => {
+      const g = e.grade, res = g ? (g.result === "win" ? `<span class="win">Won${g.actual != null ? " (" + g.actual + ")" : ""}</span>` : g.result === "loss" ? `<span class="loss">Lost${g.actual != null ? " (" + g.actual + ")" : ""}</span>` : g.result) : "Pending";
+      const clv = g && typeof g.clv === "number" ? spct(g.clv) : g && typeof g.clv_points === "number" ? `${g.clv_points >= 0 ? "+" : ""}${g.clv_points} pts` : "–";
+      return `<tr><td>${new Date(e.tip).toLocaleDateString([], { month: "short", day: "numeric" })}</td><td>${esc(e.player)}</td><td>${esc(names[e.stat] || e.stat)} ${e.side} ${e.line}</td><td>${esc(e.price)}</td><td>${spct(e.ev)}</td><td>${res}</td><td>${clv}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+load(); loadLedger();
+</script>
+</body>
+</html>
