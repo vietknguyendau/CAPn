@@ -1,0 +1,147 @@
+{
+  "seasons": {
+    "rotation (recent avg 15+ min)": {
+      "2023-24": {
+        "n": 21277,
+        "model": 4.613,
+        "season_avg": 5.406,
+        "last_10": 5.078,
+        "last_5": 5.041
+      },
+      "2024-25": {
+        "n": 21431,
+        "model": 4.526,
+        "season_avg": 5.253,
+        "last_10": 5.057,
+        "last_5": 5.004
+      },
+      "2025-26": {
+        "n": 22168,
+        "model": 4.551,
+        "season_avg": 5.374,
+        "last_10": 5.099,
+        "last_5": 5.016
+      },
+      "2026-27": {
+        "n": 6798,
+        "model": 4.366,
+        "season_avg": 5.041,
+        "last_10": 5.092,
+        "last_5": 4.973
+      },
+      "all": {
+        "n": 71674,
+        "model": 4.544,
+        "season_avg": 5.316,
+        "last_10": 5.08,
+        "last_5": 5.016
+      }
+    },
+    "players with a prop line": {
+      "2023-24": {
+        "n": 17098,
+        "model": 4.527,
+        "season_avg": 5.285,
+        "last_10": 4.919,
+        "last_5": 4.894
+      },
+      "2024-25": {
+        "n": 13995,
+        "model": 4.546,
+        "season_avg": 5.313,
+        "last_10": 5.097,
+        "last_5": 5.028
+      },
+      "2025-26": {
+        "n": 5784,
+        "model": 4.46,
+        "season_avg": 5.099,
+        "last_10": 4.953,
+        "last_5": 4.84
+      },
+      "2026-27": {
+        "n": 5630,
+        "model": 4.164,
+        "season_avg": 4.621,
+        "last_10": 4.629,
+        "last_5": 4.599
+      },
+      "all": {
+        "n": 42507,
+        "model": 4.476,
+        "season_avg": 5.181,
+        "last_10": 4.944,
+        "last_5": 4.892
+      }
+    }
+  },
+  "ablation": {
+    "without starts": {
+      "mae": 4.582,
+      "change_vs_full": 0.038,
+      "change_by_season": {
+        "2023-24": 0.047,
+        "2024-25": 0.027,
+        "2025-26": 0.035,
+        "2026-27": 0.057
+      }
+    },
+    "without rest": {
+      "mae": 4.612,
+      "change_vs_full": 0.068,
+      "change_by_season": {
+        "2023-24": 0.055,
+        "2024-25": 0.05,
+        "2025-26": 0.086,
+        "2026-27": 0.105
+      }
+    },
+    "without availability": {
+      "mae": 4.645,
+      "change_vs_full": 0.1,
+      "change_by_season": {
+        "2023-24": 0.085,
+        "2024-25": 0.108,
+        "2025-26": 0.109,
+        "2026-27": 0.094
+      }
+    },
+    "full model": {
+      "mae": 4.544
+    }
+  },
+  "role_change": {
+    "teammate out tonight (5+ vacated min)": {
+      "n": 55804,
+      "model": 4.537,
+      "season_avg": 5.308,
+      "last_5": 4.965,
+      "actual_minus_season_avg": 0.75,
+      "model_minus_season_avg": 1.11
+    },
+    "boost ending (recent minutes came from absences, teammate back)": {
+      "n": 14736,
+      "model": 4.59,
+      "season_avg": 5.389,
+      "last_5": 5.242,
+      "actual_minus_season_avg": -1.22,
+      "model_minus_season_avg": -0.87
+    },
+    "first game back from 3+ missed games": {
+      "n": 1724,
+      "model": 5.087,
+      "season_avg": 6.656,
+      "last_5": 6.788,
+      "actual_minus_season_avg": -4.25,
+      "model_minus_season_avg": -3.75
+    },
+    "lasting change (recent minutes 5+ above season, not from absences)": {
+      "n": 11,
+      "model": 3.529,
+      "season_avg": 6.923,
+      "last_5": 3.709,
+      "actual_minus_season_avg": 6.66,
+      "model_minus_season_avg": 5.08
+    }
+  }
+}
