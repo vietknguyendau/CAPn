@@ -67,7 +67,7 @@ def events(sport: str, season: int, since: dt.date | None):
     rows = {}
     for ev in out:
         comp = ev["competitions"][0]
-        teams = {c["homeAway"]: c["team"]["abbreviation"] for c in comp["competitors"]}
+        teams = {c.get("homeAway"): (c.get("team") or {}).get("abbreviation") for c in comp.get("competitors", [])}
         day = ev["date"][:10]
         if since and dt.date.fromisoformat(day) < since:
             continue
