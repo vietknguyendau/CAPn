@@ -11,4 +11,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests
-      - run: python model/props/probe_espn.py 20261218,20261215,20260310,20250115 20261221,20261214,20251214
+      - run: python model/props/probe_espn2.py
