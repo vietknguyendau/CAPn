@@ -1,5 +1,5 @@
 """
-Choose NCAAF or NHL model inputs out of sample, then judge them on held-out seasons against the market.
+Choose NCAAF, NCAAB or NHL model inputs out of sample, then judge them on held-out seasons against the market.
 
   python model/backtest/select_sport.py ncaaf [out.json]
   python model/backtest/select_sport.py nhl [out.json]
@@ -35,6 +35,14 @@ SPEC = {
                        "talent, all season": ["D_TALENT"], "returning production, early": ["D_RET_EARLY"], "rest and byes": ["D_REST"]},
             "TOTAL": {"pace (plays)": ["S_PLAYS"], "EPA per play": ["S_EPA"], "success rate": ["S_SR"]}},
     },
+    "ncaab": {
+        "seasons": list(range(2022, 2028)), "val": [2023, 2024, 2025], "hold": [2026, 2027],
+        "base": {"MARGIN": ["XM", "HOME"], "TOTAL": ["XT"]},
+        "groups": {
+            "MARGIN": {"recency-weighted ratings": ["XM_EW"], "shooting (eFG)": ["D_EFG"], "turnovers": ["D_TOV"],
+                       "offensive rebounding": ["D_ORB"], "free throws": ["D_FTR"], "rest": ["D_REST"]},
+            "TOTAL": {"recency-weighted ratings": ["XT_EW"], "pace (possessions)": ["POSS"]}},
+    },
     "nhl": {
         "seasons": list(range(2022, 2028)), "val": [2023, 2024, 2025], "hold": [2026, 2027],
         "base": {"MARGIN": ["D_XGPCT_SZN"], "TOTAL": ["S_XGF_SZN", "S_XGA_SZN"]},
@@ -51,8 +59,8 @@ SPEC = {
 
 def data(sport):
     spec = SPEC[sport]
-    if sport == "ncaaf":
-        import ncaaf_model as M
+    if sport in ("ncaaf", "ncaab"):
+        M = __import__(f"{sport}_model")
         df = M.build_features(spec["seasons"])
         lines = M.closing_lines(spec["seasons"])
         df = df.merge(lines, on="game_id", how="left")
@@ -143,7 +151,7 @@ def market_scores(df, pr, target, sd, sport):
                      "roi_ci": X.bootstrap_ci(prof) if len(prof) > 1 else [None, None]}
     if target == "MARGIN" and "home_spread" in h:
         x = h.dropna(subset=["home_spread"])
-        res["closing_line_mae"] = round(float(np.mean(np.abs(-x.home_spread - x.actual))), 3) if sport == "ncaaf" else None
+        res["closing_line_mae"] = round(float(np.mean(np.abs(-x.home_spread - x.actual))), 3) if sport in ("ncaaf", "ncaab") else None
         res["model_mae_same_games"] = round(float(np.mean(np.abs(x.pred - x.actual))), 3)
     if target == "TOTAL" and "total_line" in h:
         x = h.dropna(subset=["total_line"])

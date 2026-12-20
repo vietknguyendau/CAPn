@@ -1,6 +1,6 @@
 import { getJSON, setJSON, authorized, sportFrom, k } from "./_lib.js";
 
-// POST /api/model?sport=nba|nfl|ncaaf|nhl  (Authorization: Bearer MODEL_SECRET) -> save a model upload
+// POST /api/model?sport=nba|nfl|ncaaf|nhl|ncaab  (Authorization: Bearer MODEL_SECRET) -> save a model upload
 // GET  /api/model?sport=nba|nfl  -> model info
 export default async function handler(req, res) {
   try {

@@ -223,6 +223,7 @@ td { white-space: nowrap; }
       <button type="button" data-sport="nba" aria-pressed="true">NBA</button>
       <button type="button" data-sport="nfl" aria-pressed="false">NFL</button>
       <button type="button" data-sport="ncaaf" aria-pressed="false">NCAAF</button>
+      <button type="button" data-sport="ncaab" aria-pressed="false">NCAAB</button>
       <button type="button" data-sport="nhl" aria-pressed="false">NHL</button>
     </div>
     <div class="tabs" role="group" aria-label="View">
@@ -296,6 +297,10 @@ const SPORT = {
     amber: "Green Zone 2.0 rates each spread and total, the same way as NBA and NFL: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with our model agreeing and fresh odds (3 hours). The college model uses opponent-adjusted points and success rate re-fit every week, team talent and returning production early in the season, home field and rest; it moves the market's probability only 10% of the way toward its own, the weight earned on past seasons. Spread values count key numbers (3, 7, 10, 14). No injury feed for college. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "Bowl and playoff lines usually post days ahead.",
     noModel: "The college model updates itself on GitHub (Actions, NCAAF model)." },
+  ncaab: { name: "NCAAB", spread: "3", total: "5", bigSpread: 7, bigTotal: 10, noHistory: true, noH1: true,
+    amber: "Green Zone 2.0 rates each spread and total the same way as the other sports: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with fresh odds (2 hours). The college basketball model uses opponent-adjusted offense and defense per 100 possessions, tempo, offensive rebounding and shooting, home court (none at neutral sites), refit every few days; it gets no weight in the probability because it didn't improve on the closing line in held-out seasons, so Green here means one of your books is out of line with the market, with the model only as a check (it must lean the same way). No injury feed for college. Odds are captured only when you tap Capture odds now (2 requests).",
+    empty: "College basketball lines usually post the day before or the morning of the game.",
+    noModel: "The college basketball model updates itself on GitHub (Actions, NCAAB model)." },
   nhl: { name: "NHL", spread: "1.5", total: "0.5", bigSpread: 1.5, bigTotal: 1, noHistory: true, noH1: true, spreadLabel: "Puck line",
     amber: "Green Zone 2.0 rates the puck line and total, the same way as NBA and NFL: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with our model agreeing and fresh odds (90 minutes). The hockey model uses 5-on-5 expected-goals share (season and recent), goal share, special teams, goaltending, rest and back-to-backs; it moves the market's probability 15% of the way toward its own on the puck line and not at all on totals, the weights earned on past seasons. Puck-line values account for how often games end by one goal or an empty-net two. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "NHL lines usually post the morning of the game.",

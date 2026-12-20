@@ -112,7 +112,7 @@ const GZ = await import("../lib/gz.js");
 
 test("Green Zone settings match model/config/greenzone.json", () => {
   const json = JSON.parse(readFileSync(new URL("../model/config/greenzone.json", import.meta.url)));
-  for (const key of ["version", "locked_at", "rules", "nba", "nfl", "ncaaf", "nhl"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
+  for (const key of ["version", "locked_at", "rules", "nba", "nfl", "ncaaf", "nhl", "ncaab"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
 });
 
 test("JavaScript reproduces the Python math (test/gz_vectors.json)", () => {
@@ -230,4 +230,21 @@ test("props ledger summary: units, ROI, CLV and beat-the-close", async () => {
   assert.equal(s.all.avg_clv, 0.005);
   assert.equal(s.all.beat_close, 0.5);
   assert.equal(s.by_stat.FG3.wins, 1);
+});
+
+test("NCAAB: precomputed predictions match by school name, swapped neutral site flips the margin", () => {
+  const d = (x) => `${x}T23:00:00Z`;
+  const m = { predictions: [{ home: "Duke Blue Devils", away: "UConn Huskies", gameday: "2026-12-19", margin: 4.5, total: 148.2 }] };
+  assert.equal(L.sportFrom({ query: { sport: "ncaab" } }).odds, "basketball_ncaab");
+  let p = L.predict(L.SPORTS.ncaab, m, { home_abbr: "Duke Blue Devils", away_abbr: "Connecticut Huskies", commence_time: d("2026-12-19") });
+  assert.deepEqual(p, { margin: 4.5, total: 148.2 });
+  p = L.predict(L.SPORTS.ncaab, m, { home_abbr: "Connecticut Huskies", away_abbr: "Duke Blue Devils", commence_time: d("2026-12-19") });
+  assert.deepEqual(p, { margin: -4.5, total: 148.2 });
+});
+
+test("NCAAB: names that differ by punctuation still match, a weak match does not", () => {
+  const d = (x) => `${x}T23:00:00Z`;
+  const m = { predictions: [{ home: "UT Arlington Mavericks", away: "Loyola Chicago Ramblers", gameday: "2026-12-19", margin: 2, total: 140 }] };
+  assert.deepEqual(L.predict(L.SPORTS.ncaab, m, { home_abbr: "UT-Arlington Mavericks", away_abbr: "Loyola (Chi) Ramblers", commence_time: d("2026-12-19") }), { margin: 2, total: 140 });
+  assert.equal(L.predict(L.SPORTS.ncaab, m, { home_abbr: "Texas Longhorns", away_abbr: "Chicago State Cougars", commence_time: d("2026-12-19") }), null);
 });

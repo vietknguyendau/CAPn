@@ -102,6 +102,8 @@ export const SPORTS = {
   ncaaf: { id: "ncaaf", odds: "americanfootball_ncaaf", espn: null, teams: {}, prefix: "ncaaf:", staleMin: 180,
            precomputed: true, fullNames: true },
   nhl: { id: "nhl", odds: "icehockey_nhl", espn: null, teams: NHL_TEAMS, prefix: "nhl:", staleMin: 60, precomputed: true },
+  ncaab: { id: "ncaab", odds: "basketball_ncaab", espn: null, teams: {}, prefix: "ncaab:", staleMin: 120,
+           precomputed: true, fullNames: true },
 };
 
 export function sportFrom(req) {
@@ -394,7 +396,29 @@ function predictPrecomputed(sport, model, g) {
   let p = list.find((x) => near(x) && same(x.home, g.home_abbr) && same(x.away, g.away_abbr));
   if (p) return { margin: p.margin, total: p.total };
   p = list.find((x) => near(x) && same(x.home, g.away_abbr) && same(x.away, g.home_abbr));
-  return p ? { margin: -p.margin, total: p.total } : null;
+  if (p) return { margin: -p.margin, total: p.total };
+  if (!sport.fullNames) return null;
+  // Colleges: when names differ ("UT-Arlington" vs "UT Arlington", "Loyola (Chi)" vs "Loyola Chicago"), compare
+  // the words. Both teams must match well (word overlap >= 0.5) and the pick must be clearly the best.
+  let best = null, second = 0;
+  for (const x of list) {
+    if (!near(x)) continue;
+    for (const [h, a, flip] of [[x.home, x.away, 1], [x.away, x.home, -1]]) {
+      const s = Math.min(wordSim(h, g.home_abbr), wordSim(a, g.away_abbr));
+      if (s >= 0.5 && (!best || s > best.s)) { second = best ? best.s : second; best = { s, x, flip }; }
+      else if (s > second) second = s;
+    }
+  }
+  return best && best.s > second ? { margin: best.flip * best.x.margin, total: best.x.total } : null;
+}
+
+const wordsOf = (n) => new Set(String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/&/g, " and ").replace(/\bst\b\.?/g, "state").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean));
+export function wordSim(a, b) {
+  const A = wordsOf(a), B = wordsOf(b);
+  let both = 0;
+  for (const w of A) if (B.has(w)) both++;
+  return both / (A.size + B.size - both || 1);
 }
 
 // NFL predictions are computed by nfl_model.py; here we just find this game's row.

@@ -1,0 +1,20 @@
+{
+  "version": "ncaab-1.0",
+  "_note": "Inputs chosen out of sample by model/backtest/select_sport.py ncaab. Hand-set: prev_season_weight, prev_fade_days, ew_halflife_days, rating_alpha, ridge_alpha.",
+  "prev_season_weight": 0.5,
+  "prev_fade_days": 60,
+  "ew_halflife_days": 25,
+  "rating_alpha": 3.0,
+  "ridge_alpha": 1.0,
+  "margin_features": [
+    "XM",
+    "HOME",
+    "D_ORB",
+    "D_EFG"
+  ],
+  "total_features": [
+    "XT",
+    "XT_EW",
+    "POSS"
+  ]
+}

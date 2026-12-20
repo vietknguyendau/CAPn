@@ -247,5 +247,51 @@
     }
    }
   }
+ },
+ "ncaab": {
+  "validation_trust": {
+   "spread": {
+    "weight": 0.2,
+    "val_log_loss": 0.69152,
+    "val_log_loss_market": 0.69319,
+    "games": 5625
+   },
+   "total": {
+    "weight": 0.05,
+    "val_log_loss": 0.69303,
+    "val_log_loss_market": 0.69305,
+    "games": 5679
+   }
+  },
+  "held_out": {
+   "spread": {
+    "games": 6736,
+    "brier_market": 0.24989,
+    "brier_blend": 0.25092
+   },
+   "total": {
+    "games": 6736,
+    "brier_market": 0.24993,
+    "brier_blend": 0.24996
+   },
+   "classes_single_book": {
+    "spread:red": {
+     "games": 5008,
+     "roi_if_bet": -0.0499
+    },
+    "spread:yellow": {
+     "games": 1728,
+     "roi_if_bet": -0.0646
+    },
+    "total:red": {
+     "games": 6733,
+     "roi_if_bet": -0.051
+    },
+    "total:yellow": {
+     "games": 3,
+     "roi_if_bet": 0.284
+    }
+   }
+  }
  }
 }

@@ -1,7 +1,7 @@
 {
- "version": "gz-1.1",
+ "version": "gz-1.2",
  "locked_at": "2026-12-06",
- "_note": "gz-1.1 (Dec 12, 2026): adds NCAAF and NHL, learned on their selection seasons and scored on held-out seasons (model/greenzone/fit_sport.py). NBA and NFL settings unchanged from gz-1.0 (locked 2026-12-06).",
+ "_note": "gz-1.2 (Dec 19, 2026): adds NCAAB. gz-1.1 (Dec 12, 2026) added NCAAF and NHL, learned on their selection seasons and scored on held-out seasons (model/greenzone/fit_sport.py). NBA and NFL settings unchanged from gz-1.0 (locked 2026-12-06).",
  "splits": {
   "nba": {
    "val": [
@@ -38,7 +38,8 @@
    "nba": 90,
    "nfl": 180,
    "ncaaf": 180,
-   "nhl": 90
+   "nhl": 90,
+   "ncaab": 120
   },
   "max_injury_age_min": 120
  },
@@ -244,5 +245,51 @@
   },
   "ev_min": 0.02,
   "ev_min_learned": false
+ },
+ "ncaab": {
+  "sd_market_margin": 11.296,
+  "sd_market_total": 16.307,
+  "sd_model_margin": 11.496,
+  "sd_model_total": 16.564,
+  "margin_weights": [
+   0.0127,
+   0.8786,
+   1.1488,
+   1.0942,
+   1.179,
+   1.2012,
+   1.0144,
+   1.0787,
+   1.1068,
+   1.0675,
+   1.0602,
+   1.0719,
+   1.1634,
+   0.9673,
+   0.9649,
+   0.9895,
+   0.9237,
+   0.8903,
+   0.9931,
+   0.9923,
+   0.8977,
+   0.8784,
+   0.8993,
+   0.7657,
+   0.7777,
+   0.8399,
+   1.0304,
+   0.8502,
+   0.9378,
+   0.9936,
+   0.8311
+  ],
+  "trust": {
+   "spread": 0.0,
+   "total": 0.0
+  },
+  "ev_min": 0.02,
+  "ev_min_learned": false,
+  "_trust_note": "Validation (2022-23) learned 0.20 spread / 0.05 total, but both made held-out Brier worse (2025-26 + 2026-27: spread 0.25092 vs market 0.24989; total 0.24996 vs 0.24993), so set to 0: no consistent out-of-sample gain."
  }
 }

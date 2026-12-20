@@ -21,7 +21,7 @@ import fit as F  # noqa: E402
 import gz  # noqa: E402
 import select_sport as SS  # noqa: E402
 
-AGE = {"ncaaf": 180, "nhl": 90}
+AGE = {"ncaaf": 180, "nhl": 90, "ncaab": 120}
 TOTAL_MAX = 20
 
 
@@ -111,9 +111,10 @@ def main():
         cfg["rules"]["max_odds_age_min"][sport] = AGE[sport]
         report[sport] = rep
         print(sport, json.dumps({k: v for k, v in P.items() if "weights" not in k}), json.dumps(rep), flush=True)
-    cfg["version"] = "gz-1.1"
-    cfg["_note"] = ("gz-1.1 (Dec 12, 2026): adds NCAAF and NHL, learned on their selection seasons and scored on held-out "
-                    "seasons (model/greenzone/fit_sport.py). NBA and NFL settings unchanged from gz-1.0 (locked 2026-12-06).")
+    cfg["version"] = "gz-1.2"
+    cfg["_note"] = ("gz-1.2 (Dec 19, 2026): adds NCAAB. gz-1.1 (Dec 12, 2026) added NCAAF and NHL, learned on their selection "
+                    "seasons and scored on held-out seasons (model/greenzone/fit_sport.py). NBA and NFL settings unchanged "
+                    "from gz-1.0 (locked 2026-12-06).")
     json.dump(cfg, open(path, "w"), indent=1)
     json.dump(report, open(report_path, "w"), indent=1, default=str)
 

@@ -1,0 +1,165 @@
+{
+ "sport": "ncaab",
+ "games": 30497,
+ "selection_seasons": [
+  2023,
+  2024,
+  2025
+ ],
+ "held_out": [
+  2026,
+  2027
+ ],
+ "MARGIN": {
+  "chosen": [
+   "XM",
+   "HOME",
+   "D_ORB",
+   "D_EFG"
+  ],
+  "steps": [
+   {
+    "added": "offensive rebounding",
+    "mae_change": {
+     "2023": 0.0045,
+     "2024": -0.0216,
+     "2025": -0.0188
+    }
+   },
+   {
+    "added": "shooting (eFG)",
+    "mae_change": {
+     "2023": -0.0023,
+     "2024": 0.0015,
+     "2025": -0.0085
+    }
+   },
+   {
+    "stopped": true,
+    "best_remaining": "turnovers",
+    "its_change": {
+     "2023": -0.0004,
+     "2024": -0.0004,
+     "2025": 0.0021
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2026": 9.409,
+     "2027": 10.307
+    },
+    "sd": 11.658,
+    "spread": {
+     "games": 6749,
+     "brier_model": 0.26526,
+     "brier_market": 0.24988,
+     "log_loss_model": 0.7287,
+     "log_loss_market": 0.69291,
+     "ev_bets": 5461,
+     "roi": -0.0522,
+     "roi_ci": [
+      -0.0773,
+      -0.027
+     ]
+    },
+    "closing_line_mae": 8.99,
+    "model_mae_same_games": 9.48
+   },
+   "chosen": {
+    "mae": {
+     "2026": 9.387,
+     "2027": 10.267
+    },
+    "sd": 11.64,
+    "spread": {
+     "games": 6749,
+     "brier_model": 0.26438,
+     "brier_market": 0.24988,
+     "log_loss_model": 0.72679,
+     "log_loss_market": 0.69291,
+     "ev_bets": 5507,
+     "roi": -0.0495,
+     "roi_ci": [
+      -0.075,
+      -0.0257
+     ]
+    },
+    "closing_line_mae": 8.99,
+    "model_mae_same_games": 9.454
+   }
+  }
+ },
+ "TOTAL": {
+  "chosen": [
+   "XT",
+   "XT_EW",
+   "POSS"
+  ],
+  "steps": [
+   {
+    "added": "recency-weighted ratings",
+    "mae_change": {
+     "2023": -0.0358,
+     "2024": -0.1217,
+     "2025": -0.0886
+    }
+   },
+   {
+    "added": "pace (possessions)",
+    "mae_change": {
+     "2023": -0.0211,
+     "2024": -0.0075,
+     "2025": -0.0212
+    }
+   }
+  ],
+  "held_out": {
+   "base": {
+    "mae": {
+     "2026": 13.954,
+     "2027": 13.925
+    },
+    "sd": 16.998,
+    "total": {
+     "games": 6771,
+     "brier_model": 0.25979,
+     "brier_market": 0.24994,
+     "log_loss_model": 0.71448,
+     "log_loss_market": 0.69302,
+     "ev_bets": 5331,
+     "roi": -0.0448,
+     "roi_ci": [
+      -0.0698,
+      -0.019
+     ]
+    },
+    "closing_line_mae": 13.3,
+    "model_mae_same_games": 13.754
+   },
+   "chosen": {
+    "mae": {
+     "2026": 13.746,
+     "2027": 13.696
+    },
+    "sd": 16.868,
+    "total": {
+     "games": 6771,
+     "brier_model": 0.2566,
+     "brier_market": 0.24994,
+     "log_loss_model": 0.70709,
+     "log_loss_market": 0.69302,
+     "ev_bets": 5129,
+     "roi": -0.0499,
+     "roi_ci": [
+      -0.0755,
+      -0.0235
+     ]
+    },
+    "closing_line_mae": 13.3,
+    "model_mae_same_games": 13.609
+   }
+  }
+ }
+}
