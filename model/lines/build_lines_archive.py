@@ -4,6 +4,7 @@ free datasets don't carry them. Runs on GitHub Actions, which can reach ESPN.
 
   python build_lines_archive.py nhl 2026 out.parquet      # NHL season ending in 2026 (2025-26)
   python build_lines_archive.py ncaaf 2025 out.parquet    # college football 2025 season
+  python build_lines_archive.py ncaab 2026 out.parquet    # men's college basketball season ending in 2026
 
 Lines are used only to grade predictions, never as model inputs.
 """
@@ -17,7 +18,7 @@ import requests
 
 SPORT, SEASON, OUT = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 REL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
-PATH = {"nhl": "hockey/nhl", "ncaaf": "football/college-football"}[SPORT]
+PATH = {"nhl": "hockey/nhl", "ncaaf": "football/college-football", "ncaab": "basketball/mens-college-basketball"}[SPORT]
 SUMMARY = f"https://site.api.espn.com/apis/site/v2/sports/{PATH}/summary?event={{}}"
 BOARD = f"https://site.api.espn.com/apis/site/v2/sports/{PATH}/scoreboard?dates={{}}&limit=300"
 
@@ -35,6 +36,10 @@ def get(url, tries=3):
 
 
 def event_ids():
+    if SPORT == "ncaab":
+        s = pd.read_parquet(io.BytesIO(requests.get(f"{REL}/espn_mens_college_basketball_schedules/mbb_schedule_{SEASON}.parquet", timeout=120).content))
+        s = s[(s.status_type_completed == True) & s.season_type.isin([2, 3])]  # noqa: E712
+        return [str(x) for x in s.game_id]
     if SPORT == "ncaaf":
         s = pd.read_parquet(io.BytesIO(requests.get(f"{REL}/cfb_schedules/cfb_schedules_{SEASON}.parquet", timeout=120).content))
         s = s[(s.completed == True) & (s.fbs_game == True)]  # noqa: E712
