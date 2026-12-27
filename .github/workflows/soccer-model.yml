@@ -1,0 +1,37 @@
+name: Soccer model
+
+# Daily: refresh this season's results for the major European leagues, Champions League and Europa League
+# (soccer-archive release), refit the goals model and upload EPL and UCL predictions to the site.
+on:
+  schedule:
+    - cron: "13 9 * 8-12,1-5 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas numpy pyarrow scikit-learn scipy requests
+      - name: Refresh this season's results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=$(python -c "import datetime as d; t=d.date.today(); print(t.year + (t.month >= 7))")
+          for L in eng.1 esp.1 ger.1 ita.1 fra.1 por.1 ned.1 uefa.champions uefa.europa; do
+            python model/soccer/build_archive.py espn $L $S $S cache
+          done
+          gh release upload soccer-archive cache/*.parquet --clobber
+      - name: Fit and upload
+        env:
+          SOCCER_DATA_DIR: cache
+          BOARD_URL: ${{ secrets.BOARD_URL }}
+          MODEL_SECRET: ${{ secrets.MODEL_SECRET }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_BYPASS }}
+        run: python model/soccer_model.py

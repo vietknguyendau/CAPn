@@ -104,6 +104,10 @@ export const SPORTS = {
   nhl: { id: "nhl", odds: "icehockey_nhl", espn: null, teams: NHL_TEAMS, prefix: "nhl:", staleMin: 60, precomputed: true },
   ncaab: { id: "ncaab", odds: "basketball_ncaab", espn: null, teams: {}, prefix: "ncaab:", staleMin: 120,
            precomputed: true, fullNames: true },
+  // Soccer: also captures the 3-way moneyline (3 requests per capture instead of 2).
+  epl: { id: "epl", odds: "soccer_epl", espn: null, teams: {}, prefix: "epl:", staleMin: 90, precomputed: true, fullNames: true, soccer: true },
+  ucl: { id: "ucl", odds: "soccer_uefa_champs_league", espn: null, teams: {}, prefix: "ucl:", staleMin: 90, precomputed: true,
+         fullNames: true, soccer: true },
 };
 
 export function sportFrom(req) {
@@ -144,6 +148,11 @@ function summarize(e, sport, suffix = "") {
         if (h && h.point != null) { spreads.push(h.point); row.hs = h.point; row.hp = h.price; }
         if (a && a.point != null) { row.as = a.point; row.ap = a.price; }
       }
+      if (m.key === "h2h" && !suffix) {   // soccer 3-way moneyline
+        const h = m.outcomes.find((x) => x.name === e.home_team), a = m.outcomes.find((x) => x.name === e.away_team);
+        const d = m.outcomes.find((x) => x.name === "Draw");
+        if (h && a && d) { row.mh = h.price; row.md = d.price; row.ma = a.price; }
+      }
       if (m.key === `totals${suffix}`) {
         const o = m.outcomes.find((x) => x.name === "Over");
         const u = m.outcomes.find((x) => x.name === "Under");
@@ -151,7 +160,7 @@ function summarize(e, sport, suffix = "") {
         if (u && u.point != null) { row.ut = u.point; row.up = u.price; }
       }
     }
-    if (row.hs != null || row.ot != null) books.push(row);
+    if (row.hs != null || row.ot != null || row.mh != null) books.push(row);
   }
   return {
     id: e.id,
@@ -170,7 +179,8 @@ export async function captureOdds(sport, model, inj = null) {
   const key = process.env.ODDS_API_KEY;
   if (!key) throw new Error("ODDS_API_KEY is missing. Add it in Vercel under Settings, Environment Variables, then redeploy.");
 
-  const url = `https://api.the-odds-api.com/v4/sports/${sport.odds}/odds?apiKey=${key}&regions=us&markets=spreads,totals&oddsFormat=american`;
+  const markets = sport.soccer ? "h2h,spreads,totals" : "spreads,totals";
+  const url = `https://api.the-odds-api.com/v4/sports/${sport.odds}/odds?apiKey=${key}&regions=us&markets=${markets}&oddsFormat=american`;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`The Odds API returned ${r.status}: ${await r.text()}`);
   const events = await r.json();
@@ -393,10 +403,18 @@ function predictPrecomputed(sport, model, g) {
   const same = (a, b) => (sport.fullNames ? key(a) === key(b) : a === b);
   const near = (x) => Math.abs(daysBetween(x.gameday, day)) <= 1;
   const list = model.predictions || [];
+  // flip = -1 when the odds feed lists home and away the other way round (neutral sites)
+  const out = (x, flip) => {
+    const r = { margin: flip * x.margin, total: x.total };
+    if (x.p_home != null) Object.assign(r, flip > 0
+      ? { p_home: x.p_home, p_draw: x.p_draw, p_away: x.p_away, xg_home: x.xg_home, xg_away: x.xg_away }
+      : { p_home: x.p_away, p_draw: x.p_draw, p_away: x.p_home, xg_home: x.xg_away, xg_away: x.xg_home });
+    return r;
+  };
   let p = list.find((x) => near(x) && same(x.home, g.home_abbr) && same(x.away, g.away_abbr));
-  if (p) return { margin: p.margin, total: p.total };
+  if (p) return out(p, 1);
   p = list.find((x) => near(x) && same(x.home, g.away_abbr) && same(x.away, g.home_abbr));
-  if (p) return { margin: -p.margin, total: p.total };
+  if (p) return out(p, -1);
   if (!sport.fullNames) return null;
   // Colleges: when names differ ("UT-Arlington" vs "UT Arlington", "Loyola (Chi)" vs "Loyola Chicago"), compare
   // the words. Both teams must match well (word overlap >= 0.5) and the pick must be clearly the best.
@@ -409,7 +427,7 @@ function predictPrecomputed(sport, model, g) {
       else if (s > second) second = s;
     }
   }
-  return best && best.s > second ? { margin: best.flip * best.x.margin, total: best.x.total } : null;
+  return best && best.s > second ? out(best.x, best.flip) : null;
 }
 
 const wordsOf = (n) => new Set(String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()

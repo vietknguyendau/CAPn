@@ -224,6 +224,8 @@ td { white-space: nowrap; }
       <button type="button" data-sport="nfl" aria-pressed="false">NFL</button>
       <button type="button" data-sport="ncaaf" aria-pressed="false">NCAAF</button>
       <button type="button" data-sport="ncaab" aria-pressed="false">NCAAB</button>
+      <button type="button" data-sport="epl" aria-pressed="false">EPL</button>
+      <button type="button" data-sport="ucl" aria-pressed="false">UCL</button>
       <button type="button" data-sport="nhl" aria-pressed="false">NHL</button>
     </div>
     <div class="tabs" role="group" aria-label="View">
@@ -301,6 +303,14 @@ const SPORT = {
     amber: "Green Zone 2.0 rates each spread and total the same way as the other sports: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with fresh odds (2 hours). The college basketball model uses opponent-adjusted offense and defense per 100 possessions, tempo, offensive rebounding and shooting, home court (none at neutral sites), refit every few days; it gets no weight in the probability because it didn't improve on the closing line in held-out seasons, so Green here means one of your books is out of line with the market, with the model only as a check (it must lean the same way). No injury feed for college. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "College basketball lines usually post the day before or the morning of the game.",
     noModel: "The college basketball model updates itself on GitHub (Actions, NCAAB model)." },
+  epl: { name: "EPL", soccer: true, spreadLabel: "Handicap", spread: "0.5", total: "0.5", bigSpread: 2, bigTotal: 1.5, noHistory: true, noH1: true,
+    amber: "Green Zone for soccer rates the 3-way moneyline (home, draw, away) and total goals: Green needs a price at one of your books that beats the market's own no-vig probability (median across books) by at least 2%, still holds at the least favorable book's odds, fresh odds (90 minutes), and our model rating the outcome above the market. The model is a goals model (attack and defense ratings across the major European leagues and competitions, home advantage, recent matches weighted more). It came close to Pinnacle's closing odds in testing but didn't beat them, so it gets no weight in the probability and acts only as a check. The handicap is shown for line shopping. Odds are captured when you tap Capture odds now (3 requests: moneyline, handicap, total).",
+    empty: "Premier League lines usually post several days before the match.",
+    noModel: "The soccer model updates itself on GitHub (Actions, Soccer model)." },
+  ucl: { name: "UCL", soccer: true, spreadLabel: "Handicap", spread: "0.5", total: "0.5", bigSpread: 2, bigTotal: 1.5, noHistory: true, noH1: true,
+    amber: "Green Zone for soccer rates the 3-way moneyline (home, draw, away) and total goals: Green needs a price at one of your books that beats the market's own no-vig probability (median across books) by at least 2%, still holds at the least favorable book's odds, fresh odds (90 minutes), and our model rating the outcome above the market. The model is a goals model (attack and defense ratings across the major European leagues and competitions, home advantage, recent matches weighted more). It came close to Pinnacle's closing odds in testing but didn't beat them, so it gets no weight in the probability and acts only as a check. The handicap is shown for line shopping. Odds are captured when you tap Capture odds now (3 requests: moneyline, handicap, total).",
+    empty: "Champions League matches are midweek; lines usually post several days before.",
+    noModel: "The soccer model updates itself on GitHub (Actions, Soccer model)." },
   nhl: { name: "NHL", spread: "1.5", total: "0.5", bigSpread: 1.5, bigTotal: 1, noHistory: true, noH1: true, spreadLabel: "Puck line",
     amber: "Green Zone 2.0 rates the puck line and total, the same way as NBA and NFL: Green needs a price at one of your books that beats the market's own no-vig probability by at least 2%, still holds on cautious assumptions, with our model agreeing and fresh odds (90 minutes). The hockey model uses 5-on-5 expected-goals share (season and recent), goal share, special teams, goaltending, rest and back-to-backs; it moves the market's probability 15% of the way toward its own on the puck line and not at all on totals, the weights earned on past seasons. Puck-line values account for how often games end by one goal or an empty-net two. Odds are captured only when you tap Capture odds now (2 requests).",
     empty: "NHL lines usually post the morning of the game.",
@@ -430,6 +440,8 @@ function gameHTML(g) {
     sub = "In progress. Live lines are hidden.";
   } else if (S.linesOnly) {
     sub = "";
+  } else if (S.soccer) {
+    sub = p && p.xg_home != null ? `Model: ${g.home_abbr} ${fmt(p.xg_home, 2)}, ${g.away_abbr} ${fmt(p.xg_away, 2)} expected goals` : "No model numbers for this match yet.";
   } else if (p) {
     const notes = [];
     if (sport === "nba") notes.push(...travelNotes(g, p));
@@ -459,7 +471,7 @@ function gameHTML(g) {
     const pt = side === "over" || side === "under" ? line(b.pt) : signed(b.pt);
     return `<span class="num">${pt} ${price(b.pr)}<span class="small">Best ${esc(who)} · ${esc(b.book)}</span></span>`;
   };
-  if (!started && S.linesOnly) {
+  if (!started && (S.linesOnly || S.soccer)) {
     spreadRow = `<span class="num">${spreadText(g, g.spread_home)}${openS}</span>${bestCell("away")}${bestCell("home")}`;
     totalRow = `<span class="num">${line(g.total)}${openT}</span>${bestCell("over")}${bestCell("under")}`;
   } else if (!started && p && g.spread_home != null) {
@@ -477,7 +489,7 @@ function gameHTML(g) {
     spreadRow = `<span class="num">${spreadText(g, g.spread_home)}${openS}</span><span class="muted">–</span><span class="muted">–</span>`;
   }
 
-  if (!started && S.linesOnly) {
+  if (!started && (S.linesOnly || S.soccer)) {
     // rows already built above
   } else if (!started && p && g.total != null) {
     // Totals never light up: they lost to closing lines in testing, so they're shown for reference only.
@@ -521,10 +533,31 @@ function gameHTML(g) {
     ${gz ? gzHTML(gz) : ""}
     ${started ? "" : newsHTML(g)}
     ${injHTML}
+    ${!started && S.soccer ? `<div class="line ml3"><span class="kind">3-Way</span>${mlRow(g, p)}</div>` : ""}
     <div class="line"><span class="kind">${SPORT[sport].spreadLabel || "Spread"}</span>${spreadRow}</div>
     <div class="line"><span class="kind">Total</span>${totalRow}</div>
     ${started ? "" : h1HTML(g)}
   </article>`;
+}
+
+// Soccer 3-way moneyline: for home, draw and away, the best price at your books, the market's no-vig
+// probability (median across books) and the model's.
+function mlRow(g, p) {
+  const mine = myBooks(), books = (g.books || []).filter((b) => b.mh != null && b.md != null && b.ma != null);
+  if (!books.length) return `<span class="muted">No moneyline prices</span>`;
+  const keys = ["mh", "md", "ma"], names = [g.home_abbr, "Draw", g.away_abbr];
+  const dec = (x) => (x > 0 ? 1 + x / 100 : 1 + 100 / Math.abs(x));
+  const nv = books.map((b) => { const q = keys.map((k) => 1 / dec(b[k])), t = q.reduce((a, c) => a + c, 0); return q.map((x) => x / t); });
+  const med = (a) => { const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  let mk = keys.map((_, i) => med(nv.map((r) => r[i])));
+  const tot = mk.reduce((a, c) => a + c, 0); mk = mk.map((x) => x / tot);
+  const model = p && p.p_home != null ? [p.p_home, p.p_draw, p.p_away] : null;
+  return keys.map((k, i) => {
+    let best = null;
+    for (const b of books) if ((!mine || mine.has(b.k)) && (!best || dec(b[k]) > dec(best.pr))) best = { pr: b[k], n: b.n };
+    const pc = (x) => `${Math.round(x * 100)}%`;
+    return `<span class="num">${best ? price(best.pr) : "–"}<span class="small">${esc(names[i])}${best ? " · " + esc(best.n) : ""}<br>Market ${pc(mk[i])}${model ? " · Model " + pc(model[i]) : ""}</span></span>`;
+  }).join("");
 }
 
 // ---------- Line shopping ----------
@@ -579,20 +612,22 @@ function gzRate(g) {
     oddsAgeMin: data.captured_at ? (Date.now() - Date.parse(data.captured_at)) / 60000 : null,
     injuriesOk: !data.injuries_error, uncertain, books: myBooks(),
   };
+  if (SPORT[sport].soccer) return { spread: GZ.classifySoccer(sport, "ml3", g, g.pred, ctx), total: GZ.classifySoccer(sport, "total", g, g.pred, ctx) };
   return { spread: GZ.classify(sport, "spread", g, g.pred, ctx), total: GZ.classify(sport, "total", g, g.pred, ctx) };
 }
 function gzLine(name, r) {
-  const what = r.cls === "gray" || r.cls === "red" ? "" :
+  const what = r.cls === "gray" || r.cls === "red" ? "" : r.line == null ? ` <b>${esc(r.label)}</b> ${price(r.price)}` :
     ` <b>${esc(r.label)} ${r.label === "Over" || r.label === "Under" ? line(r.line) : signed(r.line)}</b> ${price(r.price)}`;
   return `<span class="mk">${name} <span class="pill ${r.cls}">${GZ_NAME[r.cls]}</span>${what}</span>`;
 }
 function gzHTML(gz) {
   const item = (name, r) => `<li><b>${name}: ${GZ_NAME[r.cls]}.</b> ${r.reasons.map(esc).join(" ")}</li>`;
+  const first = SPORT[sport].soccer ? "Moneyline" : "Spread";
   return `<details class="gz">
-    <summary aria-label="Green Zone: spread ${GZ_NAME[gz.spread.cls]}, total ${GZ_NAME[gz.total.cls]}">
-      ${gzLine("Spread", gz.spread)}${gzLine("Total", gz.total)}<span class="why">Why</span>
+    <summary aria-label="Green Zone: ${first.toLowerCase()} ${GZ_NAME[gz.spread.cls]}, total ${GZ_NAME[gz.total.cls]}">
+      ${gzLine(first, gz.spread)}${gzLine("Total", gz.total)}<span class="why">Why</span>
     </summary>
-    <ul>${item("Spread", gz.spread)}${item("Total", gz.total)}</ul>
+    <ul>${item(first, gz.spread)}${item("Total", gz.total)}</ul>
   </details>`;
 }
 
@@ -805,8 +840,9 @@ async function load(refresh = false) {
     $("status").innerHTML = j.captured_at
       ? `Odds captured <strong>${ago(j.captured_at)}</strong>.${left}${old ? " Lines may have moved since then." : ""}`
       : `No odds saved yet. Tap Capture odds now.${left}`;
+    const cost = SPORT[sport].soccer ? 3 : 2;
     $("capHint").textContent = j.remaining != null
-      ? `Uses 2 of your ${j.remaining} requests` : "Uses 2 Odds API requests";
+      ? `Uses ${cost} of your ${j.remaining} requests` : `Uses ${cost} Odds API requests`;
     $("note").innerHTML = j.note ? `<p class="note">${esc(j.note)}</p>` : "";
     const m = j.model;
     $("modelInfo").textContent = m ? modelText(m) : "";

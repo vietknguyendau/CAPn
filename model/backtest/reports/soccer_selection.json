@@ -1,0 +1,258 @@
+{
+  "grid": [
+    {
+      "half_life_days": 120,
+      "alpha": 0.0003,
+      "rho": -0.12,
+      "val_log_loss": 0.97501,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.0003,
+      "rho": -0.08,
+      "val_log_loss": 0.97327,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.0003,
+      "rho": -0.04,
+      "val_log_loss": 0.97192,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.0003,
+      "rho": 0.0,
+      "val_log_loss": 0.97099,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.003,
+      "rho": -0.12,
+      "val_log_loss": 0.9718,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.003,
+      "rho": -0.08,
+      "val_log_loss": 0.97023,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.003,
+      "rho": -0.04,
+      "val_log_loss": 0.96905,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 120,
+      "alpha": 0.003,
+      "rho": 0.0,
+      "val_log_loss": 0.96828,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.0003,
+      "rho": -0.12,
+      "val_log_loss": 0.96881,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.0003,
+      "rho": -0.08,
+      "val_log_loss": 0.96723,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.0003,
+      "rho": -0.04,
+      "val_log_loss": 0.96605,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.0003,
+      "rho": 0.0,
+      "val_log_loss": 0.96528,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.003,
+      "rho": -0.12,
+      "val_log_loss": 0.97211,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.003,
+      "rho": -0.08,
+      "val_log_loss": 0.97061,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.003,
+      "rho": -0.04,
+      "val_log_loss": 0.96949,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 240,
+      "alpha": 0.003,
+      "rho": 0.0,
+      "val_log_loss": 0.96878,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.0003,
+      "rho": -0.12,
+      "val_log_loss": 0.97085,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.0003,
+      "rho": -0.08,
+      "val_log_loss": 0.9693,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.0003,
+      "rho": -0.04,
+      "val_log_loss": 0.96815,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.0003,
+      "rho": 0.0,
+      "val_log_loss": 0.96741,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.003,
+      "rho": -0.12,
+      "val_log_loss": 0.97561,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.003,
+      "rho": -0.08,
+      "val_log_loss": 0.9741,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.003,
+      "rho": -0.04,
+      "val_log_loss": 0.97297,
+      "matches": 1592
+    },
+    {
+      "half_life_days": 480,
+      "alpha": 0.003,
+      "rho": 0.0,
+      "val_log_loss": 0.97225,
+      "matches": 1592
+    }
+  ],
+  "chosen": {
+    "half_life_days": 240,
+    "alpha": 0.0003,
+    "rho": 0.0,
+    "blend_1x2": 0.0,
+    "blend_total": 0.15000000000000002,
+    "val_epl_matches_with_odds": 1102
+  },
+  "held_out": {
+    "epl_1x2": {
+      "matches": 1155,
+      "log_loss": {
+        "model": 0.9725,
+        "pinnacle_close": 0.9606,
+        "blend": 0.9606
+      },
+      "brier": {
+        "model": 0.5794,
+        "pinnacle_close": 0.5708,
+        "blend": 0.5708
+      },
+      "bets_model_at_pinnacle_close": {
+        "bets": 1042,
+        "roi": 0.0018,
+        "roi_90pct": [
+          -0.0936,
+          0.0882
+        ],
+        "draw_share": 0.04
+      },
+      "bets_blend_at_pinnacle_close": {
+        "bets": 0
+      }
+    },
+    "epl_1x2_2023-24": {
+      "matches": 342,
+      "log_loss_model": 0.9222,
+      "log_loss_pinnacle": 0.8973
+    },
+    "epl_1x2_2024-25": {
+      "matches": 342,
+      "log_loss_model": 0.9594,
+      "log_loss_pinnacle": 0.9495
+    },
+    "epl_1x2_2025-26": {
+      "matches": 342,
+      "log_loss_model": 1.0117,
+      "log_loss_pinnacle": 0.9999
+    },
+    "epl_1x2_2026-27": {
+      "matches": 129,
+      "log_loss_model": 1.0367,
+      "log_loss_pinnacle": 1.0534
+    },
+    "epl_over_under_2_5": {
+      "matches": 1155,
+      "brier_model": 0.2455,
+      "brier_pinnacle_close": 0.2399,
+      "bets_model_at_pinnacle_close": {
+        "bets": 840,
+        "roi": -0.0052,
+        "roi_90pct": [
+          -0.071,
+          0.0593
+        ],
+        "draw_share": 0.67
+      }
+    },
+    "ucl_1x2": {
+      "matches": 207,
+      "log_loss": {
+        "model": 0.9313,
+        "espn_close": 0.8952
+      },
+      "bets_model_at_espn_close": {
+        "bets": 177,
+        "roi": -0.0578,
+        "roi_90pct": [
+          -0.29,
+          0.1761
+        ],
+        "draw_share": 0.02
+      }
+    },
+    "ucl_all_matches_log_loss_model": 0.9145
+  }
+}

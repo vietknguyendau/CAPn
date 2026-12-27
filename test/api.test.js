@@ -112,7 +112,7 @@ const GZ = await import("../lib/gz.js");
 
 test("Green Zone settings match model/config/greenzone.json", () => {
   const json = JSON.parse(readFileSync(new URL("../model/config/greenzone.json", import.meta.url)));
-  for (const key of ["version", "locked_at", "rules", "nba", "nfl", "ncaaf", "nhl", "ncaab"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
+  for (const key of ["version", "locked_at", "rules", "nba", "nfl", "ncaaf", "nhl", "ncaab", "epl", "ucl"]) assert.deepEqual(GZ.GZ_CONFIG[key], json[key], `${key} differs`);
 });
 
 test("JavaScript reproduces the Python math (test/gz_vectors.json)", () => {
@@ -247,4 +247,35 @@ test("NCAAB: names that differ by punctuation still match, a weak match does not
   const m = { predictions: [{ home: "UT Arlington Mavericks", away: "Loyola Chicago Ramblers", gameday: "2026-12-19", margin: 2, total: 140 }] };
   assert.deepEqual(L.predict(L.SPORTS.ncaab, m, { home_abbr: "UT-Arlington Mavericks", away_abbr: "Loyola (Chi) Ramblers", commence_time: d("2026-12-19") }), { margin: 2, total: 140 });
   assert.equal(L.predict(L.SPORTS.ncaab, m, { home_abbr: "Texas Longhorns", away_abbr: "Chicago State Cougars", commence_time: d("2026-12-19") }), null);
+});
+
+test("Soccer: 3-way odds pass through matching (flipped when home and away are swapped)", () => {
+  const d = (x) => `${x}T15:00:00Z`;
+  const m = { predictions: [{ home: "Crystal Palace", away: "Arsenal", gameday: "2026-12-27", margin: -1.27, total: 2.94,
+    p_home: 0.14, p_draw: 0.2, p_away: 0.66, xg_home: 0.83, xg_away: 2.11 }] };
+  assert.equal(L.sportFrom({ query: { sport: "epl" } }).odds, "soccer_epl");
+  assert.equal(L.sportFrom({ query: { sport: "ucl" } }).odds, "soccer_uefa_champs_league");
+  const p = L.predict(L.SPORTS.epl, m, { home_abbr: "Crystal Palace", away_abbr: "Arsenal", commence_time: d("2026-12-27") });
+  assert.equal(p.p_away, 0.66); assert.equal(p.xg_home, 0.83);
+  const q = L.predict(L.SPORTS.epl, m, { home_abbr: "Arsenal", away_abbr: "Crystal Palace", commence_time: d("2026-12-27") });
+  assert.equal(q.p_home, 0.66); assert.equal(q.xg_away, 0.83); assert.equal(q.margin, 1.27);
+});
+
+test("Soccer Green Zone: moneyline and totals at identical lines", () => {
+  const g = { home_abbr: "Crystal Palace", away_abbr: "Arsenal", books: [
+    { k: "a", n: "A", mh: 600, md: 330, ma: -230, ot: 2.5, op: -120, ut: 2.5, up: 100 },
+    { k: "b", n: "B", mh: 650, md: 340, ma: -240, ot: 2.5, op: -125, ut: 2.5, up: 105 },
+    { k: "c", n: "C", mh: 700, md: 320, ma: -220, ot: 2.5, op: -118, ut: 2.5, up: -102 },
+    { k: "d", n: "D", mh: 900, md: 300, ma: -250, ot: 3.5, op: 150, ut: 3.5, up: -180 }] };
+  const pred = { p_home: 0.14, p_draw: 0.2, p_away: 0.66, xg_home: 0.83, xg_away: 2.11 };
+  const ctx = { oddsAgeMin: 10, books: null };
+  const ml = GZ.classifySoccer("epl", "ml3", g, pred, ctx);
+  assert.ok(["green", "yellow", "red"].includes(ml.cls));
+  assert.equal(ml.label, "Crystal Palace");             // book D's +900 is far above the market's no-vig price
+  assert.ok(ml.ev > 0.02);
+  assert.ok(ml.reasons.some((r) => r.includes("least favorable") || r.includes("model")) || ml.cls === "green");
+  const tot = GZ.classifySoccer("epl", "total", g, pred, ctx);
+  assert.equal(tot.line, 2.5);                          // the line most books use; book D's 3.5 is left out
+  assert.equal(GZ.classifySoccer("epl", "ml3", g, pred, { oddsAgeMin: 200, books: null }).cls, "gray");
+  assert.equal(GZ.classifySoccer("epl", "ml3", g, null, ctx).cls, "gray");
 });

@@ -1,0 +1,10 @@
+{
+  "version": "soccer-1.0",
+  "_note": "Goals model settings chosen on validation seasons (2020-21 to 2022-23) by model/soccer/select_soccer.py.",
+  "half_life_days": 240,
+  "alpha": 0.0003,
+  "rho": 0.0,
+  "blend_1x2": 0.0,
+  "blend_total": 0.0,
+  "_blend_note": "blend weights learned on validation EPL seasons: 1x2 0.0; totals 0.15 helped in only 2 of 4 held-out seasons (Brier 0.2401 vs market 0.2399 overall), so set to 0."
+}
