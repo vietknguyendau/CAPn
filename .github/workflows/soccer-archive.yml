@@ -1,0 +1,50 @@
+name: Soccer archive
+
+# Results for the major European leagues, Champions League and Europa League from ESPN (team ids shared
+# across competitions), ESPN closing lines for the Premier League and Champions League, and football-data.co.uk
+# Premier League results with closing odds. Stored on the "soccer-archive" release. Data only.
+on:
+  push:
+    branches: [soccer]
+    paths: [".github/workflows/soccer-archive.yml", "model/soccer/build_archive.py"]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "comma list of mode:league:first:last"
+        default: "espn:eng.1:2019:2027,espn:esp.1:2019:2027,espn:ger.1:2019:2027,espn:ita.1:2019:2027,espn:fra.1:2019:2027,espn:por.1:2019:2027,espn:ned.1:2019:2027,espn:uefa.champions:2019:2027,espn:uefa.europa:2019:2027,fd:E0:2019:2027"
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(echo '${{ github.event.inputs.jobs || 'espn:eng.1:2019:2027,espn:esp.1:2019:2027,espn:ger.1:2019:2027,espn:ita.1:2019:2027,espn:fra.1:2019:2027,espn:por.1:2019:2027,espn:ned.1:2019:2027,espn:uefa.champions:2019:2027,espn:uefa.europa:2019:2027,fd:E0:2019:2027' }}' | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> $GITHUB_OUTPUT
+  build:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        job: ${{ fromJson(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas pyarrow requests
+      - name: Build
+        run: |
+          IFS=: read MODE LEAGUE A B <<< "${{ matrix.job }}"
+          python model/soccer/build_archive.py $MODE $LEAGUE $A $B out
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view soccer-archive >/dev/null 2>&1 || gh release create soccer-archive --title "Soccer archive" --notes "Soccer results (ESPN, football-data.co.uk) and closing odds for grading. Data only." --latest=false
+          gh release upload soccer-archive out/*.parquet --clobber
